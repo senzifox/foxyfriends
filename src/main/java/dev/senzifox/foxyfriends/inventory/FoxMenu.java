@@ -1,0 +1,134 @@
+package dev.senzifox.foxyfriends.inventory;
+
+import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.armor.FoxArmor;
+import dev.senzifox.foxyfriends.taming.FoxOwnership;
+import java.util.List;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ArmorSlot;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+public class FoxMenu extends AbstractContainerMenu {
+	private static final Identifier MOUTH_ICON = FoxyFriends.id("container/slot/fox_mouth");
+	private static final Identifier ARMOR_ICON = FoxyFriends.id("container/slot/fox_armor");
+	private static final double MAX_DISTANCE = 8.0;
+	private static final int PLAYER_INVENTORY_START = 2;
+	private static final int HOTBAR_START = PLAYER_INVENTORY_START + 27;
+	private static final int HOTBAR_END = HOTBAR_START + 9;
+	private final Fox fox;
+	private final Slot mouthSlot;
+	private final Slot armorSlot;
+
+	public FoxMenu(int containerId, Inventory inventory, Fox fox) {
+		super(FoxInventory.MENU, containerId);
+		this.fox = fox;
+		mouthSlot = addSlot(new MouthSlot(fox, 8, 18));
+		armorSlot = addSlot(new AdultEquipmentSlot(fox, EquipmentSlot.BODY, 8, 36, ARMOR_ICON));
+		addStandardInventorySlots(inventory, 8, 84);
+	}
+
+	public Fox fox() {
+		return fox;
+	}
+
+	public List<Slot> foxSlots() {
+		return List.of(mouthSlot, armorSlot);
+	}
+
+	@Override
+	public boolean stillValid(Player player) {
+		return fox.isAlive()
+			&& player.level() == fox.level()
+			&& player.closerThan(fox, MAX_DISTANCE)
+			&& FoxOwnership.isOwnedBy(fox, player);
+	}
+
+	@Override
+	public ItemStack quickMoveStack(Player player, int index) {
+		Slot slot = slots.get(index);
+		if (!slot.hasItem()) {
+			return ItemStack.EMPTY;
+		}
+
+		ItemStack stack = slot.getItem();
+		ItemStack original = stack.copy();
+		boolean movedIntoFox = index >= PLAYER_INVENTORY_START && moveIntoFox(stack);
+		if (!movedIntoFox && !moveOut(stack, index)) {
+			return ItemStack.EMPTY;
+		}
+
+		if (stack.isEmpty()) {
+			slot.setByPlayer(ItemStack.EMPTY);
+		} else {
+			slot.setChanged();
+		}
+
+		return movedIntoFox ? ItemStack.EMPTY : original;
+	}
+
+	private boolean moveIntoFox(ItemStack stack) {
+		return moveIntoEmpty(stack, armorSlot);
+	}
+
+	private boolean moveIntoEmpty(ItemStack stack, Slot target) {
+		return !target.hasItem() && target.mayPlace(stack) && moveItemStackTo(stack, target.index, target.index + 1, false);
+	}
+
+	private boolean moveOut(ItemStack stack, int index) {
+		if (index < PLAYER_INVENTORY_START) {
+			return moveItemStackTo(stack, PLAYER_INVENTORY_START, HOTBAR_END, true);
+		}
+
+		if (index < HOTBAR_START) {
+			return moveItemStackTo(stack, HOTBAR_START, HOTBAR_END, false);
+		}
+
+		return moveItemStackTo(stack, PLAYER_INVENTORY_START, HOTBAR_START, false);
+	}
+
+	private static final class MouthSlot extends Slot {
+		private MouthSlot(Fox fox, int x, int y) {
+			super(fox.createEquipmentSlotContainer(EquipmentSlot.MAINHAND), 0, x, y);
+		}
+
+		@Override
+		public boolean mayPlace(ItemStack stack) {
+			return !FoxArmor.isFoxArmor(stack);
+		}
+
+		@Override
+		public int getMaxStackSize() {
+			return 1;
+		}
+
+		@Override
+		public Identifier getNoItemIcon() {
+			return MOUTH_ICON;
+		}
+	}
+
+	private static final class AdultEquipmentSlot extends ArmorSlot {
+		private final Fox fox;
+
+		private AdultEquipmentSlot(Fox fox, EquipmentSlot slot, int x, int y, Identifier icon) {
+			super(fox.createEquipmentSlotContainer(slot), fox, slot, 0, x, y, icon);
+			this.fox = fox;
+		}
+
+		@Override
+		public boolean mayPlace(ItemStack stack) {
+			return !fox.isBaby() && super.mayPlace(stack);
+		}
+
+		@Override
+		public boolean isActive() {
+			return !fox.isBaby();
+		}
+	}
+}

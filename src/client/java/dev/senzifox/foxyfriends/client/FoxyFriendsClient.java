@@ -4,6 +4,7 @@ import dev.senzifox.foxyfriends.client.armor.FoxArmorLayer;
 import dev.senzifox.foxyfriends.client.collar.FoxCollarLayer;
 import dev.senzifox.foxyfriends.client.config.FoxClientConfig;
 import dev.senzifox.foxyfriends.client.health.FoxHealthDisplay;
+import dev.senzifox.foxyfriends.client.inventory.FoxInventoryClient;
 import dev.senzifox.foxyfriends.client.pat.FoxPatAnimation;
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.network.FoxVersionCheck;
@@ -23,6 +24,7 @@ public class FoxyFriendsClient implements ClientModInitializer {
 		FoxClientConfig.init();
 		FoxHealthDisplay.init();
 		FoxPatAnimation.init();
+		FoxInventoryClient.init();
 		ResourceLoader.registerBuiltinPack(FoxyFriends.id("he_fox"), FabricLoader.getInstance().getModContainer(FoxyFriends.MOD_ID).orElseThrow(), Component.translatable("pack.foxyfriends.he_fox"), PackActivationType.DEFAULT_ENABLED);
 		ClientLoginNetworking.registerGlobalReceiver(FoxVersionCheck.CHANNEL, (client, listener, buf, callbacks) -> CompletableFuture.completedFuture(FoxVersionCheck.writeVersion()));
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
