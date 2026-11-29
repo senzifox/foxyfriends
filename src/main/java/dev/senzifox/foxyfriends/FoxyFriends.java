@@ -7,6 +7,7 @@ import dev.senzifox.foxyfriends.collar.FoxCollar;
 import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.defense.FoxKills;
 import dev.senzifox.foxyfriends.inventory.FoxInventory;
+import dev.senzifox.foxyfriends.inventory.FoxSaddlebags;
 import dev.senzifox.foxyfriends.mode.FoxHunting;
 import dev.senzifox.foxyfriends.mode.FoxModes;
 import dev.senzifox.foxyfriends.network.FoxVersionCheck;
@@ -33,6 +34,7 @@ public class FoxyFriends implements ModInitializer {
 		FoxCollar.init();
 		FoxArmor.init();
 		FoxInventory.init();
+		FoxSaddlebags.init();
 		FoxSpeciesData.init();
 		FoxSpeciesSpawns.init();
 		FoxVersionCheck.init();

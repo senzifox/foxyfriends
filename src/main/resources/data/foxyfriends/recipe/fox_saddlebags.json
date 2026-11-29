@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "-": "minecraft:string",
+    "#": "minecraft:leather",
+    "B": {
+      "fabric:type": "fabric:components",
+      "base": "#minecraft:bundles",
+      "components": {
+        "minecraft:bundle_contents": []
+      }
+    }
+  },
+  "pattern": [
+    " - ",
+    "B#B"
+  ],
+  "result": {
+    "id": "foxyfriends:fox_saddlebags"
+  }
+}

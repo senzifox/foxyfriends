@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bundle": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:bundles"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "foxyfriends:fox_saddlebags"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_bundle"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "foxyfriends:fox_saddlebags"
+    ]
+  }
+}
