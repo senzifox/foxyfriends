@@ -11,6 +11,7 @@ import dev.senzifox.foxyfriends.mode.FoxModes;
 import dev.senzifox.foxyfriends.mode.FoxReturnHomeGoal;
 import dev.senzifox.foxyfriends.mode.FoxSitGoal;
 import dev.senzifox.foxyfriends.mode.FoxWaiting;
+import dev.senzifox.foxyfriends.mouth.FoxMouth;
 import dev.senzifox.foxyfriends.sleep.FoxBedNapGoal;
 import dev.senzifox.foxyfriends.sleep.FoxSleepBesideOwnerGoal;
 import dev.senzifox.foxyfriends.species.FoxSpeciesData;
@@ -82,8 +83,8 @@ public abstract class FoxMixin extends Animal implements OwnableEntity {
 	}
 
 	@Inject(method = "canHoldItem", at = @At("HEAD"), cancellable = true)
-	private void foxyfriends$keepArmorOutOfMouth(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-		if (FoxArmor.isFoxArmor(stack)) {
+	private void foxyfriends$keepMouthItem(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
+		if (FoxArmor.isFoxArmor(stack) || FoxMouth.keepsOwnerItem((Fox) (Object) this)) {
 			cir.setReturnValue(false);
 		}
 	}

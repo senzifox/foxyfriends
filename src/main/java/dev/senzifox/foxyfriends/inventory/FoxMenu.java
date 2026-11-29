@@ -2,6 +2,7 @@ package dev.senzifox.foxyfriends.inventory;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.armor.FoxArmor;
+import dev.senzifox.foxyfriends.mouth.FoxMouth;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
 import net.minecraft.resources.Identifier;
@@ -93,8 +94,17 @@ public class FoxMenu extends AbstractContainerMenu {
 	}
 
 	private static final class MouthSlot extends Slot {
+		private final Fox fox;
+
 		private MouthSlot(Fox fox, int x, int y) {
 			super(fox.createEquipmentSlotContainer(EquipmentSlot.MAINHAND), 0, x, y);
+			this.fox = fox;
+		}
+
+		@Override
+		public void setByPlayer(ItemStack stack, ItemStack previous) {
+			super.setByPlayer(stack, previous);
+			FoxMouth.rememberOwnerItem(fox);
 		}
 
 		@Override

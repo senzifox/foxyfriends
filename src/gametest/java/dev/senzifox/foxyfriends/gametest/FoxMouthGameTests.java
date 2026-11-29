@@ -1,5 +1,6 @@
 package dev.senzifox.foxyfriends.gametest;
 
+import dev.senzifox.foxyfriends.inventory.FoxMenu;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -39,6 +40,35 @@ public class FoxMouthGameTests {
 		helper.assertTrue(fox.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.STICK), "fox should keep the stick");
 		helper.assertTrue(stranger.getMainHandItem().isEmpty(), "stranger hand should stay empty");
 		helper.succeed();
+	}
+
+	@GameTest
+	public void foxKeepsItemFromOwner(GameTestHelper helper) {
+		Player owner = helper.makeMockPlayer(GameType.SURVIVAL);
+		Fox fox = spawnTamed(helper, owner);
+		new FoxMenu(0, owner.getInventory(), fox).getSlot(0).setByPlayer(new ItemStack(Items.STICK));
+
+		helper.runAfterDelay(2, () -> {
+			helper.assertFalse(fox.canHoldItem(new ItemStack(Items.CHICKEN)), "fox should keep the owner's stick");
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void foxSwapsFoundItemForFood(GameTestHelper helper) {
+		Fox fox = spawnTamed(helper, helper.makeMockPlayer(GameType.SURVIVAL));
+		fox.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STICK));
+
+		helper.runAfterDelay(2, () -> {
+			helper.assertTrue(fox.canHoldItem(new ItemStack(Items.CHICKEN)), "fox should swap a found stick for food");
+			helper.succeed();
+		});
+	}
+
+	private static Fox spawnTamed(GameTestHelper helper, Player owner) {
+		Fox fox = helper.spawn(EntityTypes.FOX, FOX_POS);
+		FoxOwnership.tame(fox, owner);
+		return fox;
 	}
 
 	private static Fox spawnHolding(GameTestHelper helper, Player owner) {
