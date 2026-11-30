@@ -20,8 +20,8 @@ public class FoxArmorLayer extends RenderLayer<FoxRenderState, FoxModel> {
 	public static final RenderStateDataKey<ItemStack> BODY_ARMOR = RenderStateDataKey.create(() -> "foxyfriends:body_armor");
 	private static final String OVERLAY_SUFFIX = "_overlay";
 	private static final int UNDYED_COLOR = -1;
-	private static final int BASE_ORDER = 2;
-	private static final int OVERLAY_ORDER = 3;
+	private static final int BASE_ORDER = 3;
+	private static final int OVERLAY_ORDER = 4;
 
 	public FoxArmorLayer(RenderLayerParent<FoxRenderState, FoxModel> renderer) {
 		super(renderer);

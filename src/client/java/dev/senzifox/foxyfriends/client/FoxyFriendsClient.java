@@ -26,14 +26,13 @@ public class FoxyFriendsClient implements ClientModInitializer {
 		FoxHealthDisplay.init();
 		FoxPatAnimation.init();
 		FoxInventoryClient.init();
-		FoxSaddlebagsLayer.registerModelLayers();
 		ResourceLoader.registerBuiltinPack(FoxyFriends.id("he_fox"), FabricLoader.getInstance().getModContainer(FoxyFriends.MOD_ID).orElseThrow(), Component.translatable("pack.foxyfriends.he_fox"), PackActivationType.DEFAULT_ENABLED);
 		ClientLoginNetworking.registerGlobalReceiver(FoxVersionCheck.CHANNEL, (client, listener, buf, callbacks) -> CompletableFuture.completedFuture(FoxVersionCheck.writeVersion()));
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
 			if (entityRenderer instanceof FoxRenderer foxRenderer) {
 				registrationHelper.register(new FoxCollarLayer(foxRenderer));
 				registrationHelper.register(new FoxArmorLayer(foxRenderer));
-				registrationHelper.register(new FoxSaddlebagsLayer(foxRenderer, context));
+				registrationHelper.register(new FoxSaddlebagsLayer(foxRenderer));
 			}
 		});
 	}
