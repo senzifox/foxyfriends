@@ -5,6 +5,7 @@ import dev.senzifox.foxyfriends.client.collar.FoxCollarLayer;
 import dev.senzifox.foxyfriends.client.config.FoxClientConfig;
 import dev.senzifox.foxyfriends.client.health.FoxHealthDisplay;
 import dev.senzifox.foxyfriends.client.inventory.FoxInventoryClient;
+import dev.senzifox.foxyfriends.client.inventory.FoxSaddlebagsLayer;
 import dev.senzifox.foxyfriends.client.pat.FoxPatAnimation;
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.network.FoxVersionCheck;
@@ -25,12 +26,14 @@ public class FoxyFriendsClient implements ClientModInitializer {
 		FoxHealthDisplay.init();
 		FoxPatAnimation.init();
 		FoxInventoryClient.init();
+		FoxSaddlebagsLayer.registerModelLayers();
 		ResourceLoader.registerBuiltinPack(FoxyFriends.id("he_fox"), FabricLoader.getInstance().getModContainer(FoxyFriends.MOD_ID).orElseThrow(), Component.translatable("pack.foxyfriends.he_fox"), PackActivationType.DEFAULT_ENABLED);
 		ClientLoginNetworking.registerGlobalReceiver(FoxVersionCheck.CHANNEL, (client, listener, buf, callbacks) -> CompletableFuture.completedFuture(FoxVersionCheck.writeVersion()));
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
 			if (entityRenderer instanceof FoxRenderer foxRenderer) {
 				registrationHelper.register(new FoxCollarLayer(foxRenderer));
 				registrationHelper.register(new FoxArmorLayer(foxRenderer));
+				registrationHelper.register(new FoxSaddlebagsLayer(foxRenderer, context));
 			}
 		});
 	}

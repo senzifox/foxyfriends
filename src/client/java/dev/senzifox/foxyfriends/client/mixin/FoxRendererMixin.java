@@ -3,9 +3,11 @@ package dev.senzifox.foxyfriends.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.senzifox.foxyfriends.client.armor.FoxArmorLayer;
 import dev.senzifox.foxyfriends.client.collar.FoxCollarLayer;
+import dev.senzifox.foxyfriends.client.inventory.FoxSaddlebagsLayer;
 import dev.senzifox.foxyfriends.client.pat.FoxPatAnimation;
 import dev.senzifox.foxyfriends.client.species.FoxSpeciesTextures;
 import dev.senzifox.foxyfriends.collar.FoxCollar;
+import dev.senzifox.foxyfriends.inventory.FoxSaddlebags;
 import dev.senzifox.foxyfriends.species.FoxSpeciesData;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import net.minecraft.client.renderer.entity.FoxRenderer;
@@ -25,6 +27,7 @@ public abstract class FoxRendererMixin {
 		state.setData(FoxCollarLayer.COLLAR_COLOR, FoxOwnership.isTame(fox) ? FoxCollar.getColor(fox) : null);
 		state.setData(FoxCollarLayer.COLLAR_GLOWING, FoxCollar.isGlowing(fox));
 		state.setData(FoxArmorLayer.BODY_ARMOR, fox.getBodyArmorItem().copy());
+		state.setData(FoxSaddlebagsLayer.ROWS, FoxSaddlebags.rows(fox.getItemBySlot(FoxSaddlebags.SLOT)));
 		state.setData(FoxPatAnimation.SQUASH, FoxPatAnimation.squash(fox, partialTicks));
 		state.setData(FoxSpeciesTextures.SPECIES, FoxSpeciesData.get(fox));
 	}
