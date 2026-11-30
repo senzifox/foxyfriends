@@ -6,6 +6,7 @@ import dev.senzifox.foxyfriends.collar.FoxCollar;
 import dev.senzifox.foxyfriends.defense.FoxOwnerHurtByTargetGoal;
 import dev.senzifox.foxyfriends.defense.FoxOwnerHurtTargetGoal;
 import dev.senzifox.foxyfriends.defense.FoxRetaliateGoal;
+import dev.senzifox.foxyfriends.inventory.FoxSaddlebags;
 import dev.senzifox.foxyfriends.mode.FoxFollowOwnerGoal;
 import dev.senzifox.foxyfriends.mode.FoxModes;
 import dev.senzifox.foxyfriends.mode.FoxReturnHomeGoal;
@@ -84,7 +85,7 @@ public abstract class FoxMixin extends Animal implements OwnableEntity {
 
 	@Inject(method = "canHoldItem", at = @At("HEAD"), cancellable = true)
 	private void foxyfriends$keepMouthItem(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-		if (FoxArmor.isFoxArmor(stack) || FoxMouth.keepsOwnerItem((Fox) (Object) this)) {
+		if (FoxArmor.isFoxArmor(stack) || FoxSaddlebags.isSaddlebags(stack) || FoxMouth.keepsOwnerItem((Fox) (Object) this)) {
 			cir.setReturnValue(false);
 		}
 	}

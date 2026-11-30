@@ -16,21 +16,34 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class FoxMenu extends AbstractContainerMenu {
+	public static final int STORAGE_LEFT = 79;
+	public static final int STORAGE_TOP = 17;
 	private static final Identifier MOUTH_ICON = FoxyFriends.id("container/slot/fox_mouth");
 	private static final Identifier ARMOR_ICON = FoxyFriends.id("container/slot/fox_armor");
+	private static final Identifier SADDLEBAGS_ICON = FoxyFriends.id("container/slot/fox_bag");
 	private static final double MAX_DISTANCE = 8.0;
-	private static final int PLAYER_INVENTORY_START = 2;
+	private static final int SLOT_SIZE = 18;
+	private static final int STORAGE_START = 3;
+	private static final int PLAYER_INVENTORY_START = STORAGE_START + FoxSaddlebags.SLOTS;
 	private static final int HOTBAR_START = PLAYER_INVENTORY_START + 27;
 	private static final int HOTBAR_END = HOTBAR_START + 9;
 	private final Fox fox;
+	private final SaddlebagsContainer storage;
 	private final Slot mouthSlot;
 	private final Slot armorSlot;
+	private final Slot saddlebagsSlot;
 
 	public FoxMenu(int containerId, Inventory inventory, Fox fox) {
 		super(FoxInventory.MENU, containerId);
 		this.fox = fox;
+		storage = new SaddlebagsContainer(fox);
 		mouthSlot = addSlot(new MouthSlot(fox, 8, 18));
 		armorSlot = addSlot(new AdultEquipmentSlot(fox, EquipmentSlot.BODY, 8, 36, ARMOR_ICON));
+		saddlebagsSlot = addSlot(new AdultEquipmentSlot(fox, FoxSaddlebags.SLOT, 8, 54, SADDLEBAGS_ICON));
+		for (int i = 0; i < FoxSaddlebags.SLOTS; i++) {
+			addSlot(new StorageSlot(fox, storage, i, STORAGE_LEFT + 1 + i * SLOT_SIZE, STORAGE_TOP + 1));
+		}
+
 		addStandardInventorySlots(inventory, 8, 84);
 	}
 
@@ -39,7 +52,11 @@ public class FoxMenu extends AbstractContainerMenu {
 	}
 
 	public List<Slot> foxSlots() {
-		return List.of(mouthSlot, armorSlot);
+		return List.of(mouthSlot, armorSlot, saddlebagsSlot);
+	}
+
+	public boolean hasSaddlebags() {
+		return !fox.isBaby() && storage.hasBag();
 	}
 
 	@Override
@@ -74,7 +91,9 @@ public class FoxMenu extends AbstractContainerMenu {
 	}
 
 	private boolean moveIntoFox(ItemStack stack) {
-		return moveIntoEmpty(stack, armorSlot);
+		return moveIntoEmpty(stack, armorSlot)
+			|| moveIntoEmpty(stack, saddlebagsSlot)
+			|| hasSaddlebags() && FoxSaddlebags.canStore(stack) && moveItemStackTo(stack, STORAGE_START, PLAYER_INVENTORY_START, false);
 	}
 
 	private boolean moveIntoEmpty(ItemStack stack, Slot target) {
@@ -109,7 +128,7 @@ public class FoxMenu extends AbstractContainerMenu {
 
 		@Override
 		public boolean mayPlace(ItemStack stack) {
-			return !FoxArmor.isFoxArmor(stack);
+			return !FoxArmor.isFoxArmor(stack) && !FoxSaddlebags.isSaddlebags(stack);
 		}
 
 		@Override
@@ -139,6 +158,27 @@ public class FoxMenu extends AbstractContainerMenu {
 		@Override
 		public boolean isActive() {
 			return !fox.isBaby();
+		}
+	}
+
+	private static final class StorageSlot extends Slot {
+		private final Fox fox;
+		private final SaddlebagsContainer storage;
+
+		private StorageSlot(Fox fox, SaddlebagsContainer storage, int index, int x, int y) {
+			super(storage, index, x, y);
+			this.fox = fox;
+			this.storage = storage;
+		}
+
+		@Override
+		public boolean mayPlace(ItemStack stack) {
+			return isActive() && storage.canPlaceItem(getContainerSlot(), stack);
+		}
+
+		@Override
+		public boolean isActive() {
+			return !fox.isBaby() && storage.hasBag();
 		}
 	}
 }

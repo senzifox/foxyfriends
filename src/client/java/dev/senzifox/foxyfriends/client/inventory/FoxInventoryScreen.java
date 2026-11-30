@@ -2,6 +2,7 @@ package dev.senzifox.foxyfriends.client.inventory;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.inventory.FoxMenu;
+import dev.senzifox.foxyfriends.inventory.FoxSaddlebags;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -14,6 +15,9 @@ import net.minecraft.world.inventory.Slot;
 public class FoxInventoryScreen extends AbstractContainerScreen<FoxMenu> {
 	private static final Identifier BACKGROUND = FoxyFriends.id("textures/gui/container/fox.png");
 	private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
+	private static final Identifier STORAGE_SLOTS = Identifier.withDefaultNamespace("container/horse/chest_slots");
+	private static final int STORAGE_SPRITE_WIDTH = 90;
+	private static final int STORAGE_SPRITE_HEIGHT = 54;
 	private static final int SLOT_SIZE = 18;
 	private static final int FOX_LEFT = 26;
 	private static final int FOX_TOP = 18;
@@ -36,6 +40,21 @@ public class FoxInventoryScreen extends AbstractContainerScreen<FoxMenu> {
 			if (slot.isActive()) {
 				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, leftPos + slot.x - 1, topPos + slot.y - 1, SLOT_SIZE, SLOT_SIZE);
 			}
+		}
+
+		if (menu.hasSaddlebags()) {
+			graphics.blitSprite(
+				RenderPipelines.GUI_TEXTURED,
+				STORAGE_SLOTS,
+				STORAGE_SPRITE_WIDTH,
+				STORAGE_SPRITE_HEIGHT,
+				0,
+				0,
+				leftPos + FoxMenu.STORAGE_LEFT,
+				topPos + FoxMenu.STORAGE_TOP,
+				FoxSaddlebags.SLOTS * SLOT_SIZE,
+				SLOT_SIZE
+			);
 		}
 
 		InventoryScreen.extractEntityInInventoryFollowsMouse(
