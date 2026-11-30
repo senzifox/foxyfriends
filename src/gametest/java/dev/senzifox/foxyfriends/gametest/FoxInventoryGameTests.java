@@ -131,30 +131,16 @@ public class FoxInventoryGameTests {
 	}
 
 	@GameTest
-	public void storageRejectsShulkerBoxesAndSaddlebags(GameTestHelper helper) {
+	public void saddlebagsNeverNestInsideEachOther(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
 		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
 		Slot slot = storageSlot(owner, fox, 0);
 
-		helper.assertFalse(slot.mayPlace(new ItemStack(Items.SHULKER_BOX)), "shulker box in storage");
-		helper.assertFalse(slot.mayPlace(new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS)), "saddlebags in storage");
+		helper.assertTrue(slot.mayPlace(new ItemStack(Items.SHULKER_BOX)), "shulker box in storage");
 		helper.assertTrue(slot.mayPlace(new ItemStack(Items.BUNDLE)), "bundle in storage");
-		helper.succeed();
-	}
-
-	@GameTest
-	public void storageSizeFollowsSaddlebags(GameTestHelper helper) {
-		Player owner = player(helper);
-		Fox fox = spawnTamed(helper, owner);
-		ItemStack stone = new ItemStack(Items.COBBLESTONE);
-
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
-		helper.assertTrue(storageSlot(owner, fox, 4).mayPlace(stone), "fifth slot of small saddlebags");
-		helper.assertFalse(storageSlot(owner, fox, 5).mayPlace(stone), "sixth slot of small saddlebags");
-
-		fox.setItemSlot(FoxSaddlebags.SLOT, new ItemStack(FoxSaddlebags.LARGE_FOX_SADDLEBAGS));
-		helper.assertTrue(storageSlot(owner, fox, 14).mayPlace(stone), "last slot of large saddlebags");
+		helper.assertFalse(slot.mayPlace(new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS)), "saddlebags in storage");
+		helper.assertFalse(FoxSaddlebags.FOX_SADDLEBAGS.canFitInsideContainerItems(), "saddlebags in shulker boxes and bundles");
 		helper.succeed();
 	}
 

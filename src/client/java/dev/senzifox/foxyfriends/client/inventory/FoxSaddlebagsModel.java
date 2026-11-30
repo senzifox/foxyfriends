@@ -24,22 +24,12 @@ public class FoxSaddlebagsModel extends AdultFoxModel {
 		saddlebags = body.getChild(SADDLEBAGS);
 	}
 
-	public static LayerDefinition createSmallLayer() {
+	public static LayerDefinition createLayer() {
 		MeshDefinition mesh = foxSkeleton();
 		saddlebagsPart(mesh, CubeListBuilder.create()
 			.texOffs(0, 0).addBox(-5.05F, 0.0F, -2.5F, 2.0F, 4.0F, 5.0F)
 			.texOffs(16, 0).addBox(3.05F, 0.0F, -2.5F, 2.0F, 4.0F, 5.0F)
 			.texOffs(0, 12).addBox(-5.0F, -1.0F, -1.0F, 10.0F, 1.0F, 2.0F, new CubeDeformation(STRAP_LIFT)));
-		return LayerDefinition.create(mesh, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-	}
-
-	public static LayerDefinition createLargeLayer() {
-		MeshDefinition mesh = foxSkeleton();
-		saddlebagsPart(mesh, CubeListBuilder.create()
-			.texOffs(0, 0).addBox(-6.05F, -1.0F, -3.5F, 3.0F, 6.0F, 7.0F)
-			.texOffs(20, 0).addBox(3.05F, -1.0F, -3.5F, 3.0F, 6.0F, 7.0F)
-			.texOffs(0, 14).addBox(-6.0F, -1.0F, -1.0F, 12.0F, 1.0F, 2.0F, new CubeDeformation(STRAP_LIFT))
-			.texOffs(40, 0).addBox(-3.0F, -3.0F, -2.0F, 6.0F, 2.0F, 4.0F));
 		return LayerDefinition.create(mesh, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 	}
 

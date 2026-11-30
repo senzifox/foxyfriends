@@ -27,7 +27,7 @@ public abstract class FoxRendererMixin {
 		state.setData(FoxCollarLayer.COLLAR_COLOR, FoxOwnership.isTame(fox) ? FoxCollar.getColor(fox) : null);
 		state.setData(FoxCollarLayer.COLLAR_GLOWING, FoxCollar.isGlowing(fox));
 		state.setData(FoxArmorLayer.BODY_ARMOR, fox.getBodyArmorItem().copy());
-		state.setData(FoxSaddlebagsLayer.ROWS, FoxSaddlebags.rows(fox.getItemBySlot(FoxSaddlebags.SLOT)));
+		state.setData(FoxSaddlebagsLayer.WORN, FoxSaddlebags.isSaddlebags(fox.getItemBySlot(FoxSaddlebags.SLOT)));
 		state.setData(FoxPatAnimation.SQUASH, FoxPatAnimation.squash(fox, partialTicks));
 		state.setData(FoxSpeciesTextures.SPECIES, FoxSpeciesData.get(fox));
 	}

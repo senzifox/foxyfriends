@@ -42,8 +42,7 @@ public class FoxInventoryScreen extends AbstractContainerScreen<FoxMenu> {
 			}
 		}
 
-		int storageRows = menu.storageRows();
-		if (storageRows > 0) {
+		if (menu.hasSaddlebags()) {
 			graphics.blitSprite(
 				RenderPipelines.GUI_TEXTURED,
 				STORAGE_SLOTS,
@@ -53,8 +52,8 @@ public class FoxInventoryScreen extends AbstractContainerScreen<FoxMenu> {
 				0,
 				leftPos + FoxMenu.STORAGE_LEFT,
 				topPos + FoxMenu.STORAGE_TOP,
-				FoxSaddlebags.ROW_SLOTS * SLOT_SIZE,
-				storageRows * SLOT_SIZE
+				FoxSaddlebags.SLOTS * SLOT_SIZE,
+				SLOT_SIZE
 			);
 		}
 

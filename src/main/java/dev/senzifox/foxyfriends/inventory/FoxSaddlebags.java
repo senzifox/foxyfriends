@@ -9,6 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityTypes;
@@ -24,18 +25,15 @@ import net.minecraft.world.item.equipment.Equippable;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxSaddlebags {
-	public static final int ROW_SLOTS = 5;
-	public static final int MAX_ROWS = 3;
-	public static final int MAX_SLOTS = ROW_SLOTS * MAX_ROWS;
+	public static final int SLOTS = 5;
 	public static final EquipmentSlot SLOT = EquipmentSlot.SADDLE;
-	public static final Item FOX_SADDLEBAGS = register("fox_saddlebags");
-	public static final Item LARGE_FOX_SADDLEBAGS = register("large_fox_saddlebags");
+	public static final Item FOX_SADDLEBAGS = register();
 
 	private FoxSaddlebags() {
 	}
 
 	public static void init() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.insertAfter(Items.SADDLE, FOX_SADDLEBAGS, LARGE_FOX_SADDLEBAGS));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.insertAfter(Items.SADDLE, FOX_SADDLEBAGS));
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
@@ -58,27 +56,15 @@ public final class FoxSaddlebags {
 	}
 
 	public static boolean isSaddlebags(ItemStack stack) {
-		return rows(stack) > 0;
-	}
-
-	public static int rows(ItemStack stack) {
-		if (stack.is(FOX_SADDLEBAGS)) {
-			return 1;
-		}
-
-		return stack.is(LARGE_FOX_SADDLEBAGS) ? MAX_ROWS : 0;
-	}
-
-	public static int slots(ItemStack stack) {
-		return rows(stack) * ROW_SLOTS;
+		return stack.is(FOX_SADDLEBAGS);
 	}
 
 	public static boolean canStore(ItemStack stack) {
-		return stack.getItem().canFitInsideContainerItems() && !isSaddlebags(stack);
+		return stack.getItem().canFitInsideContainerItems() || stack.is(ItemTags.SHULKER_BOXES);
 	}
 
-	private static Item register(String name) {
-		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, FoxyFriends.id(name));
+	private static Item register() {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, FoxyFriends.id("fox_saddlebags"));
 		Item.Properties properties = new Item.Properties()
 			.stacksTo(1)
 			.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
@@ -93,6 +79,17 @@ public final class FoxSaddlebags {
 					.build()
 			)
 			.setId(key);
-		return Registry.register(BuiltInRegistries.ITEM, key, new Item(properties));
+		return Registry.register(BuiltInRegistries.ITEM, key, new SaddlebagsItem(properties));
+	}
+
+	private static final class SaddlebagsItem extends Item {
+		private SaddlebagsItem(Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public boolean canFitInsideContainerItems() {
+			return false;
+		}
 	}
 }
