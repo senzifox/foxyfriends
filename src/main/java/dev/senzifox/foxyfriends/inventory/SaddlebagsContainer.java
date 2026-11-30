@@ -11,7 +11,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 final class SaddlebagsContainer implements Container {
 	private final Fox fox;
-	private final NonNullList<ItemStack> items = NonNullList.withSize(FoxSaddlebags.SLOTS, ItemStack.EMPTY);
+	private final NonNullList<ItemStack> items = NonNullList.withSize(FoxSaddlebags.MAX_SLOTS, ItemStack.EMPTY);
 	private ItemStack loadedBag = ItemStack.EMPTY;
 	private ItemContainerContents loadedContents = ItemContainerContents.EMPTY;
 
@@ -19,13 +19,13 @@ final class SaddlebagsContainer implements Container {
 		this.fox = fox;
 	}
 
-	boolean hasBag() {
-		return FoxSaddlebags.isSaddlebags(bag());
+	int slots() {
+		return FoxSaddlebags.slots(bag());
 	}
 
 	@Override
 	public int getContainerSize() {
-		return FoxSaddlebags.SLOTS;
+		return FoxSaddlebags.MAX_SLOTS;
 	}
 
 	@Override
@@ -54,7 +54,7 @@ final class SaddlebagsContainer implements Container {
 
 	@Override
 	public void setItem(int slot, ItemStack stack) {
-		if (hasBag()) {
+		if (slot < slots()) {
 			items().set(slot, stack);
 			save();
 		}
@@ -62,7 +62,7 @@ final class SaddlebagsContainer implements Container {
 
 	@Override
 	public boolean canPlaceItem(int slot, ItemStack stack) {
-		return hasBag() && FoxSaddlebags.canStore(stack);
+		return slot < slots() && FoxSaddlebags.canStore(stack);
 	}
 
 	@Override
@@ -72,7 +72,7 @@ final class SaddlebagsContainer implements Container {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return hasBag();
+		return slots() > 0;
 	}
 
 	@Override

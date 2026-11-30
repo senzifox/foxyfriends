@@ -24,15 +24,18 @@ import net.minecraft.world.item.equipment.Equippable;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxSaddlebags {
-	public static final int SLOTS = 5;
+	public static final int ROW_SLOTS = 5;
+	public static final int MAX_ROWS = 3;
+	public static final int MAX_SLOTS = ROW_SLOTS * MAX_ROWS;
 	public static final EquipmentSlot SLOT = EquipmentSlot.SADDLE;
-	public static final Item FOX_SADDLEBAGS = register();
+	public static final Item FOX_SADDLEBAGS = register("fox_saddlebags");
+	public static final Item LARGE_FOX_SADDLEBAGS = register("large_fox_saddlebags");
 
 	private FoxSaddlebags() {
 	}
 
 	public static void init() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.insertAfter(Items.SADDLE, FOX_SADDLEBAGS));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.insertAfter(Items.SADDLE, FOX_SADDLEBAGS, LARGE_FOX_SADDLEBAGS));
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
@@ -55,15 +58,27 @@ public final class FoxSaddlebags {
 	}
 
 	public static boolean isSaddlebags(ItemStack stack) {
-		return stack.is(FOX_SADDLEBAGS);
+		return rows(stack) > 0;
+	}
+
+	public static int rows(ItemStack stack) {
+		if (stack.is(FOX_SADDLEBAGS)) {
+			return 1;
+		}
+
+		return stack.is(LARGE_FOX_SADDLEBAGS) ? MAX_ROWS : 0;
+	}
+
+	public static int slots(ItemStack stack) {
+		return rows(stack) * ROW_SLOTS;
 	}
 
 	public static boolean canStore(ItemStack stack) {
 		return stack.getItem().canFitInsideContainerItems() && !isSaddlebags(stack);
 	}
 
-	private static Item register() {
-		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, FoxyFriends.id("fox_saddlebags"));
+	private static Item register(String name) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, FoxyFriends.id(name));
 		Item.Properties properties = new Item.Properties()
 			.stacksTo(1)
 			.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)

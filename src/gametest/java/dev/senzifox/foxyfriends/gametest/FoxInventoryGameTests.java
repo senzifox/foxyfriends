@@ -143,6 +143,21 @@ public class FoxInventoryGameTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void storageSizeFollowsSaddlebags(GameTestHelper helper) {
+		Player owner = player(helper);
+		Fox fox = spawnTamed(helper, owner);
+		ItemStack stone = new ItemStack(Items.COBBLESTONE);
+
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		helper.assertTrue(storageSlot(owner, fox, 4).mayPlace(stone), "fifth slot of small saddlebags");
+		helper.assertFalse(storageSlot(owner, fox, 5).mayPlace(stone), "sixth slot of small saddlebags");
+
+		fox.setItemSlot(FoxSaddlebags.SLOT, new ItemStack(FoxSaddlebags.LARGE_FOX_SADDLEBAGS));
+		helper.assertTrue(storageSlot(owner, fox, 14).mayPlace(stone), "last slot of large saddlebags");
+		helper.succeed();
+	}
+
 	private static Player player(GameTestHelper helper) {
 		return helper.makeMockPlayer(GameType.SURVIVAL);
 	}
