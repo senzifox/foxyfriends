@@ -1,10 +1,12 @@
 package dev.senzifox.foxyfriends.gametest;
 
+import dev.senzifox.foxyfriends.armor.FoxArmor;
 import dev.senzifox.foxyfriends.inventory.FoxInventory;
 import dev.senzifox.foxyfriends.inventory.FoxMenu;
 import dev.senzifox.foxyfriends.inventory.FoxSaddlebags;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -13,9 +15,12 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class FoxInventoryGameTests {
 	private static final BlockPos FOX_POS = new BlockPos(1, 1, 1);
+	private static final int SADDLEBAGS_SLOT = 2;
 	private static final int FIRST_STORAGE_SLOT = 3;
 
 	@GameTest
@@ -144,6 +150,88 @@ public class FoxInventoryGameTests {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void saddlebagsTakenOffInWindowKeepTheirItems(GameTestHelper helper) {
+		Player owner = player(helper);
+		Fox fox = spawnTamed(helper, owner);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		FoxMenu menu = menu(owner, fox);
+		menu.getSlot(FIRST_STORAGE_SLOT).setByPlayer(new ItemStack(Items.DIAMOND, 7));
+
+		menu.clicked(SADDLEBAGS_SLOT, 0, ContainerInput.QUICK_MOVE, owner);
+
+		helper.assertFalse(hasSaddlebags(fox), "saddlebags should leave the fox");
+		helper.assertTrue(menu.getSlot(FIRST_STORAGE_SLOT).getItem().isEmpty(), "storage should be empty without saddlebags");
+		ItemStack bag = inventoryStack(owner, FoxSaddlebags::isSaddlebags);
+		helper.assertValueEqual(countInside(bag, Items.DIAMOND), 7, "diamonds inside taken saddlebags");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void storageMergesAndGivesBackWithoutDuplicates(GameTestHelper helper) {
+		Player owner = player(helper);
+		Fox fox = spawnTamed(helper, owner);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		FoxMenu menu = menu(owner, fox);
+		menu.getSlot(FIRST_STORAGE_SLOT).setByPlayer(new ItemStack(Items.DIAMOND, 7));
+
+		menu.setCarried(new ItemStack(Items.DIAMOND, 5));
+		menu.clicked(FIRST_STORAGE_SLOT, 0, ContainerInput.PICKUP, owner);
+		helper.assertTrue(menu.getCarried().isEmpty(), "carried diamonds should go into storage");
+		helper.assertValueEqual(countInside(saddlebags(fox), Items.DIAMOND), 12, "diamonds inside after merge");
+
+		menu.clicked(FIRST_STORAGE_SLOT, 0, ContainerInput.PICKUP, owner);
+		helper.assertValueEqual(menu.getCarried().getCount(), 12, "carried diamonds after taking");
+		helper.assertValueEqual(countInside(saddlebags(fox), Items.DIAMOND), 0, "diamonds inside after taking");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void windowOfDeadFoxGivesNothing(GameTestHelper helper) {
+		Player owner = player(helper);
+		Fox fox = spawnTamed(helper, owner);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		FoxMenu menu = menu(owner, fox);
+		menu.getSlot(FIRST_STORAGE_SLOT).setByPlayer(new ItemStack(Items.EMERALD, 3));
+
+		fox.kill(helper.getLevel());
+		menu.clicked(FIRST_STORAGE_SLOT, 0, ContainerInput.PICKUP, owner);
+		menu.clicked(FIRST_STORAGE_SLOT, 0, ContainerInput.QUICK_MOVE, owner);
+
+		helper.assertFalse(menu.stillValid(owner), "window of a dead fox should close");
+		helper.assertTrue(menu.getCarried().isEmpty(), "nothing should be carried from a dead fox");
+		helper.assertTrue(inventoryStack(owner, stack -> stack.is(Items.EMERALD)).isEmpty(), "no emeralds in the owner inventory");
+		assertDroppedWithEmeralds(helper, fox);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void shiftClickSortsItemsIntoFox(GameTestHelper helper) {
+		Player owner = player(helper);
+		Fox fox = spawnTamed(helper, owner);
+		FoxMenu menu = menu(owner, fox);
+
+		shiftClickFromInventory(menu, owner, 0, new ItemStack(Items.STICK));
+		helper.assertTrue(mouth(fox).isEmpty(), "shift-click should never fill the mouth");
+
+		shiftClickFromInventory(menu, owner, 1, new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS));
+		helper.assertTrue(hasSaddlebags(fox), "saddlebags should go onto the fox");
+
+		shiftClickFromInventory(menu, owner, 2, new ItemStack(FoxArmor.IRON_FOX_ARMOR));
+		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.IRON_FOX_ARMOR), "armor should go onto the fox");
+
+		shiftClickFromInventory(menu, owner, 3, new ItemStack(Items.COBBLESTONE, 16));
+		helper.assertTrue(menu.getSlot(FIRST_STORAGE_SLOT).getItem().is(Items.COBBLESTONE), "cobblestone should go into storage");
+
+		shiftClickFromInventory(menu, owner, 4, new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS));
+		for (int i = 0; i < FoxSaddlebags.SLOTS; i++) {
+			helper.assertFalse(FoxSaddlebags.isSaddlebags(menu.getSlot(FIRST_STORAGE_SLOT + i).getItem()), "second saddlebags in storage");
+		}
+
+		helper.assertTrue(mouth(fox).isEmpty(), "shift-click should never fill the mouth");
+		helper.succeed();
+	}
+
 	private static Player player(GameTestHelper helper) {
 		return helper.makeMockPlayer(GameType.SURVIVAL);
 	}
@@ -170,8 +258,49 @@ public class FoxInventoryGameTests {
 		return FoxSaddlebags.isSaddlebags(fox.getItemBySlot(FoxSaddlebags.SLOT));
 	}
 
+	private static ItemStack saddlebags(Fox fox) {
+		return fox.getItemBySlot(FoxSaddlebags.SLOT);
+	}
+
+	private static ItemStack mouth(Fox fox) {
+		return fox.getItemBySlot(EquipmentSlot.MAINHAND);
+	}
+
+	private static FoxMenu menu(Player owner, Fox fox) {
+		return new FoxMenu(0, owner.getInventory(), fox);
+	}
+
 	private static Slot storageSlot(Player owner, Fox fox, int index) {
-		return new FoxMenu(0, owner.getInventory(), fox).getSlot(FIRST_STORAGE_SLOT + index);
+		return menu(owner, fox).getSlot(FIRST_STORAGE_SLOT + index);
+	}
+
+	private static void shiftClickFromInventory(FoxMenu menu, Player owner, int inventoryIndex, ItemStack stack) {
+		Inventory inventory = owner.getInventory();
+		inventory.setItem(inventoryIndex, stack);
+		Slot slot = menu.slots.stream()
+			.filter(candidate -> candidate.container == inventory && candidate.getContainerSlot() == inventoryIndex)
+			.findFirst()
+			.orElseThrow();
+		menu.clicked(slot.index, 0, ContainerInput.QUICK_MOVE, owner);
+	}
+
+	private static ItemStack inventoryStack(Player owner, Predicate<ItemStack> filter) {
+		Inventory inventory = owner.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			if (filter.test(inventory.getItem(i))) {
+				return inventory.getItem(i);
+			}
+		}
+
+		return ItemStack.EMPTY;
+	}
+
+	private static int countInside(ItemStack bag, Item item) {
+		return bag.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+			.nonEmptyItemCopyStream()
+			.filter(stack -> stack.is(item))
+			.mapToInt(ItemStack::getCount)
+			.sum();
 	}
 
 	private static void assertDroppedWithEmeralds(GameTestHelper helper, Fox fox) {
@@ -181,12 +310,6 @@ public class FoxInventoryGameTests {
 			drop -> FoxSaddlebags.isSaddlebags(drop.getItem())
 		);
 		helper.assertValueEqual(drops.size(), 1, "dropped saddlebags");
-		int emeralds = drops.getFirst().getItem()
-			.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-			.nonEmptyItemCopyStream()
-			.filter(stack -> stack.is(Items.EMERALD))
-			.mapToInt(ItemStack::getCount)
-			.sum();
-		helper.assertValueEqual(emeralds, 3, "emeralds inside dropped saddlebags");
+		helper.assertValueEqual(countInside(drops.getFirst().getItem(), Items.EMERALD), 3, "emeralds inside dropped saddlebags");
 	}
 }
