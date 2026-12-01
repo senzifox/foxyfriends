@@ -20,6 +20,19 @@ public class FoxTamingGameTests {
 	private static final BlockPos FOX_POS = new BlockPos(1, 1, 1);
 
 	@GameTest
+	public void trustingFoxIsTamedByFood(GameTestHelper helper) {
+		Fox fox = helper.spawn(EntityTypes.FOX, FOX_POS);
+		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		((FoxAccessor) fox).foxyfriends$addTrustedEntity(player);
+
+		ItemStack food = feed(fox, player, Items.RABBIT);
+
+		helper.assertTrue(FoxOwnership.isOwnedBy(fox, player), "trusting fox should be tamed by food");
+		helper.assertTrue(food.isEmpty(), "food should be eaten");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void tamedFoxKeepsItsOwner(GameTestHelper helper) {
 		Fox fox = helper.spawn(EntityTypes.FOX, FOX_POS);
 		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);

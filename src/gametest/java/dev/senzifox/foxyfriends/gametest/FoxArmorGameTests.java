@@ -2,6 +2,7 @@ package dev.senzifox.foxyfriends.gametest;
 
 import dev.senzifox.foxyfriends.armor.FoxArmor;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -62,6 +64,24 @@ public class FoxArmorGameTests {
 		use(fox, helper.makeMockServerPlayer(GameType.SURVIVAL), Items.SHEARS);
 
 		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.GOLDEN_FOX_ARMOR), "fox should keep golden armor");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void ownerShearsArmorOff(GameTestHelper helper) {
+		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Fox fox = spawnTame(helper, owner);
+		use(fox, owner, FoxArmor.GOLDEN_FOX_ARMOR);
+
+		use(fox, owner, Items.SHEARS);
+
+		assertBare(helper, fox);
+		List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(
+			ItemEntity.class,
+			fox.getBoundingBox().inflate(2.0),
+			drop -> drop.getItem().is(FoxArmor.GOLDEN_FOX_ARMOR)
+		);
+		helper.assertValueEqual(drops.size(), 1, "dropped golden armor");
 		helper.succeed();
 	}
 
