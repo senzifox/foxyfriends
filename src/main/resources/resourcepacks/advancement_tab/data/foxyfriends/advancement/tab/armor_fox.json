@@ -2,7 +2,7 @@
   "parent": "foxyfriends:tab/root",
   "criteria": {
     "armor_fox": {
-      "trigger": "minecraft:player_interacted_with_entity",
+      "trigger": "foxyfriends:fox_equipment_changed",
       "conditions": {
         "item": {
           "items": [
@@ -13,13 +13,6 @@
             "foxyfriends:diamond_fox_armor",
             "foxyfriends:netherite_fox_armor"
           ]
-        },
-        "entity": {
-          "type": "minecraft:entity_properties",
-          "entity": "this",
-          "predicate": {
-            "minecraft:entity_type": "minecraft:fox"
-          }
         }
       }
     }

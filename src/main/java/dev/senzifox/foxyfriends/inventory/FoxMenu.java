@@ -1,11 +1,13 @@
 package dev.senzifox.foxyfriends.inventory;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.armor.FoxArmor;
 import dev.senzifox.foxyfriends.mouth.FoxMouth;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.player.Inventory;
@@ -38,10 +40,10 @@ public class FoxMenu extends AbstractContainerMenu {
 		this.fox = fox;
 		storage = new SaddlebagsContainer(fox);
 		mouthSlot = addSlot(new MouthSlot(fox, 8, 18));
-		armorSlot = addSlot(new AdultEquipmentSlot(fox, EquipmentSlot.BODY, 8, 36, ARMOR_ICON));
-		saddlebagsSlot = addSlot(new AdultEquipmentSlot(fox, FoxSaddlebags.SLOT, 8, 54, SADDLEBAGS_ICON));
+		armorSlot = addSlot(new AdultEquipmentSlot(fox, inventory.player, EquipmentSlot.BODY, 8, 36, ARMOR_ICON));
+		saddlebagsSlot = addSlot(new AdultEquipmentSlot(fox, inventory.player, FoxSaddlebags.SLOT, 8, 54, SADDLEBAGS_ICON));
 		for (int i = 0; i < FoxSaddlebags.SLOTS; i++) {
-			addSlot(new StorageSlot(fox, storage, i, STORAGE_LEFT + 1 + i * SLOT_SIZE, STORAGE_TOP + 1));
+			addSlot(new StorageSlot(fox, inventory.player, storage, i, STORAGE_LEFT + 1 + i * SLOT_SIZE, STORAGE_TOP + 1));
 		}
 
 		addStandardInventorySlots(inventory, 8, 84);
@@ -142,12 +144,26 @@ public class FoxMenu extends AbstractContainerMenu {
 		}
 	}
 
+	private static void equipmentChanged(Player player, ItemStack equipment) {
+		if (player instanceof ServerPlayer serverPlayer && !equipment.isEmpty()) {
+			FoxAdvancements.FOX_EQUIPMENT_CHANGED.trigger(serverPlayer, equipment);
+		}
+	}
+
 	private static final class AdultEquipmentSlot extends ArmorSlot {
 		private final Fox fox;
+		private final Player player;
 
-		private AdultEquipmentSlot(Fox fox, EquipmentSlot slot, int x, int y, Identifier icon) {
+		private AdultEquipmentSlot(Fox fox, Player player, EquipmentSlot slot, int x, int y, Identifier icon) {
 			super(fox.createEquipmentSlotContainer(slot), fox, slot, 0, x, y, icon);
 			this.fox = fox;
+			this.player = player;
+		}
+
+		@Override
+		public void setByPlayer(ItemStack stack, ItemStack previous) {
+			super.setByPlayer(stack, previous);
+			equipmentChanged(player, getItem());
 		}
 
 		@Override
@@ -163,12 +179,20 @@ public class FoxMenu extends AbstractContainerMenu {
 
 	private static final class StorageSlot extends Slot {
 		private final Fox fox;
+		private final Player player;
 		private final SaddlebagsContainer storage;
 
-		private StorageSlot(Fox fox, SaddlebagsContainer storage, int index, int x, int y) {
+		private StorageSlot(Fox fox, Player player, SaddlebagsContainer storage, int index, int x, int y) {
 			super(storage, index, x, y);
 			this.fox = fox;
+			this.player = player;
 			this.storage = storage;
+		}
+
+		@Override
+		public void setChanged() {
+			super.setChanged();
+			equipmentChanged(player, fox.getItemBySlot(FoxSaddlebags.SLOT));
 		}
 
 		@Override

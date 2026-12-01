@@ -1,0 +1,38 @@
+{
+  "parent": "foxyfriends:tab/armor_fox",
+  "criteria": {
+    "pack_animal": {
+      "trigger": "foxyfriends:fox_equipment_changed",
+      "conditions": {
+        "item": {
+          "items": "foxyfriends:fox_saddlebags",
+          "predicates": {
+            "minecraft:container": {
+              "items": {
+                "size": {
+                  "min": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.foxyfriends.pack_animal.description"
+    },
+    "icon": {
+      "id": "foxyfriends:fox_saddlebags"
+    },
+    "title": {
+      "translate": "advancements.foxyfriends.pack_animal.title"
+    }
+  },
+  "requirements": [
+    [
+      "pack_animal"
+    ]
+  ]
+}

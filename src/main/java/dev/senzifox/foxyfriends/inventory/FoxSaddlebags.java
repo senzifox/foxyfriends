@@ -1,6 +1,7 @@
 package dev.senzifox.foxyfriends.inventory;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
@@ -8,6 +9,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
@@ -50,6 +52,9 @@ public final class FoxSaddlebags {
 			fox.setGuaranteedDrop(SLOT);
 			fox.playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value());
 			stack.consume(1, player);
+			if (player instanceof ServerPlayer serverPlayer) {
+				FoxAdvancements.FOX_EQUIPMENT_CHANGED.trigger(serverPlayer, fox.getItemBySlot(SLOT));
+			}
 		}
 
 		return InteractionResult.SUCCESS;

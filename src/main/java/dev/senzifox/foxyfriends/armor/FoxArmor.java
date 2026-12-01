@@ -1,6 +1,7 @@
 package dev.senzifox.foxyfriends.armor;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -9,6 +10,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -65,6 +67,9 @@ public final class FoxArmor {
 			fox.setItemSlot(EquipmentSlot.BODY, stack.copyWithCount(1));
 			fox.setGuaranteedDrop(EquipmentSlot.BODY);
 			stack.consume(1, player);
+			if (player instanceof ServerPlayer serverPlayer) {
+				FoxAdvancements.FOX_EQUIPMENT_CHANGED.trigger(serverPlayer, fox.getBodyArmorItem());
+			}
 		}
 
 		return InteractionResult.SUCCESS;
