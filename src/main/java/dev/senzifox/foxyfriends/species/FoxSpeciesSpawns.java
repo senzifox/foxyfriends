@@ -36,7 +36,7 @@ public final class FoxSpeciesSpawns {
 
 	public static void pickByBiome(Fox fox, Holder<Biome> biome) {
 		if (FoxConfig.get().newSpecies() && biome.is(SPAWNS_CORSAC_FOXES)) {
-			fox.setAttached(FoxSpeciesData.SPECIES, FoxSpecies.CORSAC);
+			FoxSpeciesData.set(fox, FoxSpecies.CORSAC);
 		}
 	}
 

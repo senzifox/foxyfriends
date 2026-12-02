@@ -15,7 +15,9 @@ public final class FoxSpeciesTextures {
 
 	static {
 		for (FoxSpecies species : FoxSpecies.values()) {
-			TEXTURES.put(species, Textures.of(species));
+			if (!species.isVanilla()) {
+				TEXTURES.put(species, Textures.in(species.getSerializedName()));
+			}
 		}
 	}
 
@@ -24,12 +26,13 @@ public final class FoxSpeciesTextures {
 
 	public static @Nullable Identifier get(FoxRenderState state) {
 		FoxSpecies species = state.getData(SPECIES);
-		return species == null ? null : TEXTURES.get(species).pick(state.isBaby, state.isSleeping);
+		Textures textures = species == null ? null : TEXTURES.get(species);
+		return textures == null ? null : textures.pick(state.isBaby, state.isSleeping);
 	}
 
 	private record Textures(Identifier adult, Identifier adultSleeping, Identifier baby, Identifier babySleeping) {
-		static Textures of(FoxSpecies species) {
-			String folder = "textures/entity/fox/" + species.getSerializedName() + "/";
+		static Textures in(String name) {
+			String folder = "textures/entity/fox/" + name + "/";
 			return new Textures(
 				FoxyFriends.id(folder + "fox.png"),
 				FoxyFriends.id(folder + "fox_sleep.png"),

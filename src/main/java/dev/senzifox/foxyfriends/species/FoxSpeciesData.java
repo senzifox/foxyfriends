@@ -1,11 +1,11 @@
 package dev.senzifox.foxyfriends.species;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.mixin.FoxAccessor;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.world.entity.animal.fox.Fox;
-import org.jspecify.annotations.Nullable;
 
 public final class FoxSpeciesData {
 	public static final AttachmentType<FoxSpecies> SPECIES = AttachmentRegistry.create(
@@ -21,12 +21,22 @@ public final class FoxSpeciesData {
 	public static void init() {
 	}
 
-	public static @Nullable FoxSpecies get(Fox fox) {
-		return fox.getAttached(SPECIES);
+	public static FoxSpecies get(Fox fox) {
+		FoxSpecies species = fox.getAttached(SPECIES);
+		return species != null ? species : FoxSpecies.of(fox.getVariant());
+	}
+
+	public static void set(Fox fox, FoxSpecies species) {
+		if (species.isVanilla()) {
+			fox.removeAttached(SPECIES);
+		} else {
+			fox.setAttached(SPECIES, species);
+		}
+		((FoxAccessor) fox).foxyfriends$setVariant(species.base());
 	}
 
 	public static void inherit(Fox baby, Fox parent, Fox partner) {
 		Fox source = baby.getRandom().nextBoolean() ? parent : partner;
-		baby.setAttached(SPECIES, get(source));
+		set(baby, get(source));
 	}
 }

@@ -21,4 +21,7 @@ public interface FoxAccessor {
 
 	@Invoker("setDefending")
 	void foxyfriends$setDefending(boolean defending);
+
+	@Invoker("setVariant")
+	void foxyfriends$setVariant(Fox.Variant variant);
 }
