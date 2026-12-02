@@ -6,6 +6,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lang:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v7
+      - name: compare translation keys
+        working-directory: src/main/resources/assets/foxyfriends/lang
+        run: diff <(jq -r 'keys[]' en_us.json) <(jq -r 'keys[]' ru_ru.json)
+
   build:
     runs-on: ubuntu-latest
     permissions:
@@ -31,7 +42,7 @@ jobs:
           path: build/libs/
 
   release:
-    needs: build
+    needs: [lang, build]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
