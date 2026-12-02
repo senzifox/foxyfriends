@@ -23,6 +23,9 @@ public final class FoxWaiting {
 	private FoxWaiting() {
 	}
 
+	public static void init() {
+	}
+
 	public static void tick(Fox fox) {
 		if (fox.tickCount % CHECK_INTERVAL != 0 || !(fox.level() instanceof ServerLevel level)) {
 			return;

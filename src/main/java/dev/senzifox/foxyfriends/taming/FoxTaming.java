@@ -37,6 +37,9 @@ public final class FoxTaming {
 	private FoxTaming() {
 	}
 
+	public static void init() {
+	}
+
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (!stack.is(TAMING_FOOD) || FoxOwnership.isTame(fox)) {

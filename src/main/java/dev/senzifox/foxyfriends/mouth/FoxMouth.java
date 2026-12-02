@@ -25,6 +25,9 @@ public final class FoxMouth {
 	private FoxMouth() {
 	}
 
+	public static void init() {
+	}
+
 	public static void rememberOwnerItem(Fox fox) {
 		if (!fox.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
 			fox.setAttached(HOLDS_OWNER_ITEM, true);
