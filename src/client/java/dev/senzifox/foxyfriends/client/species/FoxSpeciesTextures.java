@@ -11,7 +11,9 @@ import org.jspecify.annotations.Nullable;
 
 public final class FoxSpeciesTextures {
 	public static final RenderStateDataKey<FoxSpecies> SPECIES = RenderStateDataKey.create(() -> "foxyfriends:species");
+	public static final RenderStateDataKey<Boolean> ALBINO = RenderStateDataKey.create(() -> "foxyfriends:albino");
 	private static final Map<FoxSpecies, Textures> TEXTURES = new EnumMap<>(FoxSpecies.class);
+	private static final Textures ALBINO_TEXTURES = Textures.in("albino");
 
 	static {
 		for (FoxSpecies species : FoxSpecies.values()) {
@@ -25,6 +27,9 @@ public final class FoxSpeciesTextures {
 	}
 
 	public static @Nullable Identifier get(FoxRenderState state) {
+		if (Boolean.TRUE.equals(state.getData(ALBINO))) {
+			return ALBINO_TEXTURES.pick(state.isBaby, state.isSleeping);
+		}
 		FoxSpecies species = state.getData(SPECIES);
 		Textures textures = species == null ? null : TEXTURES.get(species);
 		return textures == null ? null : textures.pick(state.isBaby, state.isSleeping);

@@ -30,6 +30,7 @@ public final class FoxSpeciesSpawns {
 	private static final int MIN_GROUP = 1;
 	private static final int MAX_GROUP = 2;
 	private static final float SILVER_CHANCE = 0.05F;
+	private static final float ALBINO_CHANCE = 0.005F;
 
 	private FoxSpeciesSpawns() {
 	}
@@ -56,6 +57,9 @@ public final class FoxSpeciesSpawns {
 			FoxSpeciesData.set(fox, FoxSpecies.BENGAL);
 		} else if (biome.is(SPAWNS_SILVER_FOXES) && fox.getRandom().nextFloat() < SILVER_CHANCE) {
 			FoxSpeciesData.set(fox, FoxSpecies.SILVER);
+		}
+		if (fox.getRandom().nextFloat() < ALBINO_CHANCE) {
+			FoxSpeciesData.setAlbino(fox, true);
 		}
 	}
 

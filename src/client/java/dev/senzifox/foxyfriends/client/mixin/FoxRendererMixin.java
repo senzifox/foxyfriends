@@ -30,6 +30,7 @@ public abstract class FoxRendererMixin {
 		state.setData(FoxSaddlebagsLayer.WORN, FoxSaddlebags.isSaddlebags(fox.getItemBySlot(FoxSaddlebags.SLOT)));
 		state.setData(FoxPatAnimation.SQUASH, FoxPatAnimation.squash(fox, partialTicks));
 		state.setData(FoxSpeciesTextures.SPECIES, FoxSpeciesData.get(fox));
+		state.setData(FoxSpeciesTextures.ALBINO, FoxSpeciesData.isAlbino(fox));
 	}
 
 	@Inject(method = "getTextureLocation(Lnet/minecraft/client/renderer/entity/state/FoxRenderState;)Lnet/minecraft/resources/Identifier;", at = @At("HEAD"), cancellable = true)
