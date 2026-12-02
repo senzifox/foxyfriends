@@ -137,13 +137,18 @@ A tamed baby follows adult foxes only in *Wander*
 | red | as in vanilla |
 | snow | as in vanilla |
 | dune | desert (weight 1) and savannas (weight 2), groups of 1–2 |
+| bubblegum | cherry grove (weight 2), groups of 1–2 |
+| spice | sparse jungle (weight 2), groups of 1–2 |
+| silver fox | taigas, 5% of foxes that appear there |
 
 - the species is picked by biome when a fox appears: natural spawn, spawn egg, `/summon` without NBT
-- dune fox biomes - `#foxyfriends:spawns_corsac_foxes`, in the desert foxes spawn on sand, which the mod adds to `minecraft:foxes_spawnable_on`
+- every species is built on the vanilla red or snow fox, dune, bubblegum, spice and silver foxes are built on red; resource packs that change vanilla textures by variant see that base
+- biomes - `#foxyfriends:spawns_corsac_foxes`, `#foxyfriends:spawns_cherry_foxes`, `#foxyfriends:spawns_bengal_foxes`, `#foxyfriends:spawns_silver_foxes`; in the desert foxes spawn on sand, which the mod adds to `minecraft:foxes_spawnable_on`
 - a kit gets the species of a random parent
-- summon a dune fox: `/summon fox ~ ~ ~ {"fabric:attachments":{"foxyfriends:species":"corsac"}}`
-- turned off with the `new_species` key, dune foxes don't spawn and aren't picked by biome, existing dune foxes and their kits stay dune foxes
-- textures - `foxyfriends:textures/entity/fox/corsac/`, can be changed with a resource pack
+- an albino is a white fox with red eyes, a fox of any species can be one: 0.5% of any fox that appears and 1% of kits, two albinos always have an albino kit; the species under the white fur is kept and passed on to kits
+- summon: `/summon fox ~ ~ ~ {"fabric:attachments":{"foxyfriends:species":"corsac"}}`, species `corsac`, `cherry`, `bengal`, `silver`; an albino - `{"fabric:attachments":{"foxyfriends:albino":true}}`
+- turned off with the `new_species` key: new species don't spawn and aren't picked by biome, albinos don't appear, existing foxes and their kits keep their species
+- textures - `foxyfriends:textures/entity/fox/<species>/` and `foxyfriends:textures/entity/fox/albino/`, can be changed with a resource pack
 
 ## Collar
 All tamed foxes have one, babies included, default color - red, the owner recolors it with any dye  
@@ -254,7 +259,7 @@ Rows in the vanilla statistics menu, counted since the mod was installed
 | `regen_amount` | `1.0` | 0–1024 | health per regeneration |
 | `regen_interval_ticks` | `600` | 1–72000 | ticks between regenerations |
 | `regen_calm_ticks` | `200` | 0–72000 | ticks without damage before regeneration starts |
-| `new_species` | `true` | bool | dune foxes in deserts and savannas, spawning changes after rejoining the world |
+| `new_species` | `true` | bool | new fox species and albinos, spawning changes after rejoining the world |
 
 ### Client
 `config/foxyfriends-client.json`
@@ -280,6 +285,9 @@ The fox's owner is available to vanilla commands via `on owner`, for example `/e
 | `#foxyfriends:fox_healing_food` | healing food | raw and cooked meat and fish, sweet and glow berries |
 | `#foxyfriends:fox_wont_attack` | mobs tamed foxes never attack | creeper, ghast, happy ghast, armor stand, iron golem, warden, ravager, wither, ender dragon, elder guardian |
 | `#foxyfriends:spawns_corsac_foxes` | biomes where an appearing fox becomes a dune fox | desert, `#minecraft:is_savanna` |
+| `#foxyfriends:spawns_cherry_foxes` | biomes where an appearing fox becomes a bubblegum fox | cherry grove |
+| `#foxyfriends:spawns_bengal_foxes` | biomes where an appearing fox becomes a spice fox | sparse jungle |
+| `#foxyfriends:spawns_silver_foxes` | biomes where an appearing fox becomes a silver fox with a 5% chance | `#minecraft:is_taiga` |
 
 The mod adds to vanilla tags
 
