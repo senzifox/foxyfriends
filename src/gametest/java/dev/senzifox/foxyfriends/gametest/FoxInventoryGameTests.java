@@ -137,6 +137,25 @@ public class FoxInventoryGameTests {
 	}
 
 	@GameTest
+	public void burnedSaddlebagsSpillTheirItems(GameTestHelper helper) {
+		ItemStack bag = new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS);
+		bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.EMERALD, 3))));
+		Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(FOX_POS));
+		ItemEntity dropped = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, bag, 0.0, 0.0, 0.0);
+		helper.getLevel().addFreshEntity(dropped);
+
+		dropped.hurtServer(helper.getLevel(), helper.getLevel().damageSources().lava(), 100.0F);
+
+		int emeralds = helper.getLevel().getEntitiesOfClass(ItemEntity.class, dropped.getBoundingBox().inflate(2.0), drop -> drop.getItem().is(Items.EMERALD))
+			.stream()
+			.mapToInt(drop -> drop.getItem().getCount())
+			.sum();
+		helper.assertTrue(dropped.isRemoved(), "saddlebags should burn");
+		helper.assertValueEqual(emeralds, 3, "emeralds spilled from burned saddlebags");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void saddlebagsNeverNestInsideEachOther(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);

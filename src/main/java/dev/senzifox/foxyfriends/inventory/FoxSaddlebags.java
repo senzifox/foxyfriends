@@ -17,10 +17,12 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.equipment.Equippable;
@@ -95,6 +97,14 @@ public final class FoxSaddlebags {
 		@Override
 		public boolean canFitInsideContainerItems() {
 			return false;
+		}
+
+		@Override
+		public void onDestroyed(ItemEntity entity) {
+			ItemContainerContents contents = entity.getItem().set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+			if (contents != null) {
+				ItemUtils.onContainerDestroyed(entity, contents.nonEmptyItemCopyStream());
+			}
 		}
 	}
 }
