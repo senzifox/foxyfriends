@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.player.Inventory;
@@ -59,7 +60,7 @@ public final class FoxInventory {
 
 	private static FoxMenu createClientMenu(int containerId, Inventory inventory, Integer foxId) {
 		Fox fox = inventory.player.level().getEntity(foxId) instanceof Fox found ? found : new Fox(EntityTypes.FOX, inventory.player.level());
-		return new FoxMenu(containerId, inventory, fox);
+		return new FoxMenu(containerId, inventory, fox, new SimpleContainer(FoxSaddlebags.SLOTS));
 	}
 
 	private record Provider(Fox fox) implements ExtendedMenuProvider<Integer> {

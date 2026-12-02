@@ -8,6 +8,7 @@ import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.player.Inventory;
@@ -30,15 +31,17 @@ public class FoxMenu extends AbstractContainerMenu {
 	private static final int HOTBAR_START = PLAYER_INVENTORY_START + 27;
 	private static final int HOTBAR_END = HOTBAR_START + 9;
 	private final Fox fox;
-	private final SaddlebagsContainer storage;
 	private final Slot mouthSlot;
 	private final Slot armorSlot;
 	private final Slot saddlebagsSlot;
 
 	public FoxMenu(int containerId, Inventory inventory, Fox fox) {
+		this(containerId, inventory, fox, new SaddlebagsContainer(fox));
+	}
+
+	FoxMenu(int containerId, Inventory inventory, Fox fox, Container storage) {
 		super(FoxInventory.MENU, containerId);
 		this.fox = fox;
-		storage = new SaddlebagsContainer(fox);
 		mouthSlot = addSlot(new MouthSlot(fox, 8, 18));
 		armorSlot = addSlot(new AdultEquipmentSlot(fox, inventory.player, EquipmentSlot.BODY, 8, 36, ARMOR_ICON));
 		saddlebagsSlot = addSlot(new AdultEquipmentSlot(fox, inventory.player, FoxSaddlebags.SLOT, 8, 54, SADDLEBAGS_ICON));
@@ -58,7 +61,7 @@ public class FoxMenu extends AbstractContainerMenu {
 	}
 
 	public boolean hasSaddlebags() {
-		return !fox.isBaby() && storage.hasBag();
+		return !fox.isBaby() && FoxSaddlebags.wears(fox);
 	}
 
 	@Override
@@ -180,13 +183,11 @@ public class FoxMenu extends AbstractContainerMenu {
 	private static final class StorageSlot extends Slot {
 		private final Fox fox;
 		private final Player player;
-		private final SaddlebagsContainer storage;
 
-		private StorageSlot(Fox fox, Player player, SaddlebagsContainer storage, int index, int x, int y) {
+		private StorageSlot(Fox fox, Player player, Container storage, int index, int x, int y) {
 			super(storage, index, x, y);
 			this.fox = fox;
 			this.player = player;
-			this.storage = storage;
 		}
 
 		@Override
@@ -197,12 +198,12 @@ public class FoxMenu extends AbstractContainerMenu {
 
 		@Override
 		public boolean mayPlace(ItemStack stack) {
-			return isActive() && storage.canPlaceItem(getContainerSlot(), stack);
+			return isActive() && FoxSaddlebags.canStore(stack);
 		}
 
 		@Override
 		public boolean isActive() {
-			return !fox.isBaby() && storage.hasBag();
+			return !fox.isBaby() && FoxSaddlebags.wears(fox);
 		}
 	}
 }

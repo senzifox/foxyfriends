@@ -66,6 +66,20 @@ public final class FoxSaddlebags {
 		return stack.is(FOX_SADDLEBAGS);
 	}
 
+	public static boolean wears(Fox fox) {
+		return isSaddlebags(fox.getItemBySlot(SLOT));
+	}
+
+	public static ItemStack withoutContents(ItemStack stack) {
+		if (!isSaddlebags(stack)) {
+			return stack;
+		}
+
+		ItemStack copy = stack.copy();
+		copy.set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+		return copy;
+	}
+
 	public static boolean canStore(ItemStack stack) {
 		return stack.getItem().canFitInsideContainerItems() || stack.is(ItemTags.SHULKER_BOXES);
 	}

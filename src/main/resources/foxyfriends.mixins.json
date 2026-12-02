@@ -5,6 +5,7 @@
 	"mixins": [
 		"AgeableMobMixin",
 		"AnimalMixin",
+		"ClientboundSetEquipmentPacketMixin",
 		"EntityMixin",
 		"FoxAccessor",
 		"FoxDefendTrustedTargetGoalMixin",

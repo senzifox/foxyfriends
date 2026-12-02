@@ -1,5 +1,6 @@
 package dev.senzifox.foxyfriends.gametest;
 
+import com.mojang.datafixers.util.Pair;
 import dev.senzifox.foxyfriends.armor.FoxArmor;
 import dev.senzifox.foxyfriends.inventory.FoxInventory;
 import dev.senzifox.foxyfriends.inventory.FoxMenu;
@@ -11,6 +12,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -152,6 +154,22 @@ public class FoxInventoryGameTests {
 			.sum();
 		helper.assertTrue(dropped.isRemoved(), "saddlebags should burn");
 		helper.assertValueEqual(emeralds, 3, "emeralds spilled from burned saddlebags");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void equipmentUpdateHidesSaddlebagsContentsButFoxKeepsThem(GameTestHelper helper) {
+		Player owner = player(helper);
+		Fox fox = spawnTamed(helper, owner);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		storageSlot(owner, fox, 0).setByPlayer(new ItemStack(Items.EMERALD, 3));
+
+		ClientboundSetEquipmentPacket packet = new ClientboundSetEquipmentPacket(fox.getId(), List.of(Pair.of(FoxSaddlebags.SLOT, saddlebags(fox))));
+
+		ItemStack sent = packet.getSlots().getFirst().getSecond();
+		helper.assertTrue(FoxSaddlebags.isSaddlebags(sent), "packet should still show the saddlebags");
+		helper.assertValueEqual(countInside(sent, Items.EMERALD), 0, "emeralds sent to nearby players");
+		helper.assertValueEqual(countInside(saddlebags(fox), Items.EMERALD), 3, "emeralds left in the fox saddlebags");
 		helper.succeed();
 	}
 

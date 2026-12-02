@@ -20,7 +20,7 @@ final class SaddlebagsContainer implements Container {
 	}
 
 	boolean hasBag() {
-		return FoxSaddlebags.isSaddlebags(bag());
+		return FoxSaddlebags.wears(fox);
 	}
 
 	@Override
