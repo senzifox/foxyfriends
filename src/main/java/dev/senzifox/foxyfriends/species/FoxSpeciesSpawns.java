@@ -18,12 +18,18 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 
 public final class FoxSpeciesSpawns {
-	public static final TagKey<Biome> SPAWNS_CORSAC_FOXES = TagKey.create(Registries.BIOME, FoxyFriends.id("spawns_corsac_foxes"));
+	public static final TagKey<Biome> SPAWNS_CORSAC_FOXES = tag("spawns_corsac_foxes");
+	public static final TagKey<Biome> SPAWNS_CHERRY_FOXES = tag("spawns_cherry_foxes");
+	public static final TagKey<Biome> SPAWNS_BENGAL_FOXES = tag("spawns_bengal_foxes");
+	public static final TagKey<Biome> SPAWNS_SILVER_FOXES = tag("spawns_silver_foxes");
 
 	private static final int DESERT_WEIGHT = 1;
 	private static final int SAVANNA_WEIGHT = 2;
+	private static final int CHERRY_GROVE_WEIGHT = 2;
+	private static final int SPARSE_JUNGLE_WEIGHT = 2;
 	private static final int MIN_GROUP = 1;
 	private static final int MAX_GROUP = 2;
+	private static final float SILVER_CHANCE = 0.05F;
 
 	private FoxSpeciesSpawns() {
 	}
@@ -32,12 +38,29 @@ public final class FoxSpeciesSpawns {
 		BiomeModifications.create(FoxyFriends.id("corsac_foxes"))
 			.add(ModificationPhase.ADDITIONS, whenEnabled(BiomeSelectors.includeByKey(Biomes.DESERT)), context -> addFoxes(context, DESERT_WEIGHT))
 			.add(ModificationPhase.ADDITIONS, whenEnabled(BiomeSelectors.tag(BiomeTags.IS_SAVANNA)), context -> addFoxes(context, SAVANNA_WEIGHT));
+		BiomeModifications.create(FoxyFriends.id("cherry_foxes"))
+			.add(ModificationPhase.ADDITIONS, whenEnabled(BiomeSelectors.includeByKey(Biomes.CHERRY_GROVE)), context -> addFoxes(context, CHERRY_GROVE_WEIGHT));
+		BiomeModifications.create(FoxyFriends.id("bengal_foxes"))
+			.add(ModificationPhase.ADDITIONS, whenEnabled(BiomeSelectors.includeByKey(Biomes.SPARSE_JUNGLE)), context -> addFoxes(context, SPARSE_JUNGLE_WEIGHT));
 	}
 
 	public static void pickByBiome(Fox fox, Holder<Biome> biome) {
-		if (FoxConfig.get().newSpecies() && biome.is(SPAWNS_CORSAC_FOXES)) {
-			FoxSpeciesData.set(fox, FoxSpecies.CORSAC);
+		if (!FoxConfig.get().newSpecies()) {
+			return;
 		}
+		if (biome.is(SPAWNS_CORSAC_FOXES)) {
+			FoxSpeciesData.set(fox, FoxSpecies.CORSAC);
+		} else if (biome.is(SPAWNS_CHERRY_FOXES)) {
+			FoxSpeciesData.set(fox, FoxSpecies.CHERRY);
+		} else if (biome.is(SPAWNS_BENGAL_FOXES)) {
+			FoxSpeciesData.set(fox, FoxSpecies.BENGAL);
+		} else if (biome.is(SPAWNS_SILVER_FOXES) && fox.getRandom().nextFloat() < SILVER_CHANCE) {
+			FoxSpeciesData.set(fox, FoxSpecies.SILVER);
+		}
+	}
+
+	private static TagKey<Biome> tag(String name) {
+		return TagKey.create(Registries.BIOME, FoxyFriends.id(name));
 	}
 
 	private static Predicate<BiomeSelectionContext> whenEnabled(Predicate<BiomeSelectionContext> selector) {

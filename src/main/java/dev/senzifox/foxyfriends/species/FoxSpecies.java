@@ -10,7 +10,10 @@ import net.minecraft.world.entity.animal.fox.Fox;
 public enum FoxSpecies implements StringRepresentable {
 	RED("red", Fox.Variant.RED, true),
 	SNOW("snow", Fox.Variant.SNOW, true),
-	CORSAC("corsac", Fox.Variant.RED, false);
+	CORSAC("corsac", Fox.Variant.RED, false),
+	CHERRY("cherry", Fox.Variant.RED, false),
+	BENGAL("bengal", Fox.Variant.RED, false),
+	SILVER("silver", Fox.Variant.RED, false);
 
 	public static final Codec<FoxSpecies> CODEC = StringRepresentable.fromEnum(FoxSpecies::values);
 	public static final StreamCodec<ByteBuf, FoxSpecies> STREAM_CODEC = ByteBufCodecs.idMapper(index -> values()[index], FoxSpecies::ordinal);
