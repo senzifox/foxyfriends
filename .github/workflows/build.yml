@@ -9,13 +9,15 @@ jobs:
     steps:
       - name: checkout repository
         uses: actions/checkout@v7
-      - name: validate gradle wrapper
-        uses: gradle/actions/wrapper-validation@v6
       - name: setup jdk
         uses: actions/setup-java@v6
         with:
           java-version: '25'
           distribution: 'microsoft'
+      - name: setup gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - name: build
         run: ./gradlew build
       - name: capture build artifacts
