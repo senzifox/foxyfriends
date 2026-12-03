@@ -90,6 +90,8 @@ public final class FoxArmor {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, FoxyFriends.id(name));
 		ResourceKey<EquipmentAsset> asset = ResourceKey.create(EquipmentAssets.ROOT_ID, FoxyFriends.id(material.assetId().identifier().getPath()));
 		properties
+			.durability(ArmorType.BODY.getDurability(material.durability()))
+			.repairable(material.repairIngredient())
 			.attributes(material.createAttributes(ArmorType.BODY))
 			.component(
 				DataComponents.EQUIPPABLE,
@@ -97,12 +99,10 @@ public final class FoxArmor {
 					.setEquipSound(material.equipSound())
 					.setAsset(asset)
 					.setAllowedEntities(EntityTypes.FOX)
-					.setDamageOnHurt(false)
 					.setCanBeSheared(true)
 					.setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_UNEQUIP_WOLF))
 					.build()
-			)
-			.stacksTo(1);
+			);
 		return Registry.register(BuiltInRegistries.ITEM, key, new Item(properties.setId(key)));
 	}
 }
