@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
@@ -42,24 +43,28 @@ public class FoxArmorLayer extends RenderLayer<FoxRenderState, FoxModel> {
 		Identifier asset = equippable.assetId().get().identifier();
 		if (armor.is(FoxArmor.LEATHER_FOX_ARMOR)) {
 			int color = DyedItemColor.getOrDefault(armor, DyedItemColor.LEATHER_COLOR);
-			submitLayer(poseStack, submitNodeCollector, lightCoords, state, texture(asset, ""), color, BASE_ORDER);
-			submitLayer(poseStack, submitNodeCollector, lightCoords, state, texture(asset, OVERLAY_SUFFIX), UNDYED_COLOR, OVERLAY_ORDER);
+			submitLayer(poseStack, submitNodeCollector, lightCoords, state, baseType(armor, texture(asset, "")), color, BASE_ORDER);
+			submitLayer(poseStack, submitNodeCollector, lightCoords, state, RenderTypes.entityCutout(texture(asset, OVERLAY_SUFFIX)), UNDYED_COLOR, OVERLAY_ORDER);
 		} else {
-			submitLayer(poseStack, submitNodeCollector, lightCoords, state, texture(asset, ""), UNDYED_COLOR, BASE_ORDER);
+			submitLayer(poseStack, submitNodeCollector, lightCoords, state, baseType(armor, texture(asset, "")), UNDYED_COLOR, BASE_ORDER);
 		}
+	}
+
+	private static RenderType baseType(ItemStack armor, Identifier texture) {
+		return armor.hasFoil() ? RenderTypes.armorCutoutNoCullGlint(texture) : RenderTypes.entityCutout(texture);
 	}
 
 	private static Identifier texture(Identifier asset, String suffix) {
 		return asset.withPath(path -> "textures/entity/fox/armor/" + path + suffix + ".png");
 	}
 
-	private void submitLayer(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, FoxRenderState state, Identifier texture, int color, int order) {
+	private void submitLayer(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, FoxRenderState state, RenderType renderType, int color, int order) {
 		submitNodeCollector.order(order)
 			.submitModel(
 				this.getParentModel(),
 				state,
 				poseStack,
-				RenderTypes.entityCutout(texture),
+				renderType,
 				lightCoords,
 				OverlayTexture.NO_OVERLAY,
 				color,

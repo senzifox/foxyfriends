@@ -92,6 +92,7 @@ public final class FoxArmor {
 		properties
 			.durability(ArmorType.BODY.getDurability(material.durability()))
 			.repairable(material.repairIngredient())
+			.enchantable(material.enchantmentValue())
 			.attributes(material.createAttributes(ArmorType.BODY))
 			.component(
 				DataComponents.EQUIPPABLE,
