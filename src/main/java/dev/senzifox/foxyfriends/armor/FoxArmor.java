@@ -4,7 +4,10 @@ import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,6 +32,8 @@ import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxArmor {
@@ -46,12 +51,20 @@ public final class FoxArmor {
 		DIAMOND_FOX_ARMOR,
 		NETHERITE_FOX_ARMOR
 	);
+	private static final Map<Item, Item> HORSE_ARMOR_IN_CHESTS = Map.of(
+		Items.COPPER_HORSE_ARMOR, COPPER_FOX_ARMOR,
+		Items.IRON_HORSE_ARMOR, IRON_FOX_ARMOR,
+		Items.GOLDEN_HORSE_ARMOR, GOLDEN_FOX_ARMOR,
+		Items.DIAMOND_HORSE_ARMOR, DIAMOND_FOX_ARMOR
+	);
+	private static final float CHEST_LOOT_SHARE = 0.2F;
 
 	private FoxArmor() {
 	}
 
 	public static void init() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.WOLF_ARMOR, ITEMS.toArray(ItemLike[]::new)));
+		LootTableEvents.MODIFY_DROPS.register(FoxArmor::shareHorseArmorInChests);
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
@@ -84,6 +97,23 @@ public final class FoxArmor {
 
 	public static boolean isOwnArmor(ItemStack stack) {
 		return ITEMS.contains(stack.getItem());
+	}
+
+	private static void shareHorseArmorInChests(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
+		if (!isChest(table)) {
+			return;
+		}
+
+		drops.replaceAll(stack -> {
+			Item foxArmor = HORSE_ARMOR_IN_CHESTS.get(stack.getItem());
+			return foxArmor != null && context.getRandom().nextFloat() < CHEST_LOOT_SHARE ? stack.transmuteCopy(foxArmor) : stack;
+		});
+	}
+
+	private static boolean isChest(Holder<LootTable> table) {
+		return table.unwrapKey()
+			.map(key -> key.identifier().getPath().startsWith("chests/"))
+			.orElse(false);
 	}
 
 	private static Item register(String name, ArmorMaterial material, Item.Properties properties) {
