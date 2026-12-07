@@ -10,10 +10,12 @@ English | [Русский](ru.md)
 - [Health and healing](#health-and-healing)
 - [Petting](#petting)
 - [Mouth item](#mouth-item)
+- [Fox inventory](#fox-inventory)
 - [Breeding](#breeding)
 - [Species](#species)
 - [Collar](#collar)
 - [Armor](#armor)
+- [Saddlebags](#saddlebags)
 - [Advancements](#advancements)
 - [Config](#config)
 - [Chat commands](#chat-commands)
@@ -117,7 +119,21 @@ Petting by the owner calms the fox for 5 seconds: clears its target, interrupts 
 
 ## Mouth item
 Tamed foxes pick up items like vanilla ones, sneak + right-click own fox with an empty hand takes the item from its mouth, with an empty mouth - petting  
-Never picks up fox armor
+Never picks up fox armor or saddlebags  
+An item the owner put in the mouth through the fox inventory stays there, the fox doesn't swap it for what it finds, food still gets eaten
+
+## Fox inventory
+Look at own fox up close and press the inventory key, only the owner can open it, closes when the fox is farther than 8 blocks or dies
+
+| slot | what goes in |
+|-|-|
+| mouth | one item, anything except fox armor and saddlebags |
+| armor | fox armor, adults only |
+| saddlebags | saddlebags, adults only |
+| storage | 5 slots, shown while saddlebags are on |
+
+- a baby has only the mouth slot
+- shift-click from the player inventory: armor goes to the armor slot, saddlebags to the saddlebags slot, everything else to the storage, the mouth slot is filled only by hand
 
 ## Breeding
 With berries as in vanilla
@@ -164,7 +180,7 @@ A glow ink sac makes the collar glow in the dark, an ink sac removes the glow
 | diamond | 11 |
 | netherite | 19 |
 
-- put on by the owner with a click on an adult tamed fox or by a dispenser
+- put on by the owner with a click on an adult tamed fox, in the fox inventory or by a dispenser
 - taken off by the owner with shears
 - doesn't wear out, always drops on death
 - not available for babies
@@ -183,6 +199,26 @@ A glow ink sac makes the collar glow in the dark, an ink sac removes the glow
 
 Netherite - diamond upgrade at a smithing table: upgrade template + diamond fox armor + netherite ingot  
 Recipes unlock in the recipe book on getting the material
+
+## Saddlebags
+5 storage slots on an adult tamed fox, seen on its sides, armor is drawn over them
+
+- hung by the owner with a click or in the fox inventory, a dispenser doesn't hang them
+- taken off by the owner with shears or in the fox inventory
+- items stay inside the saddlebags when taken off, they drop with everything inside on death
+- hold anything except other saddlebags, shulker boxes and bundles included
+- saddlebags themselves don't fit into shulker boxes or bundles, so nothing nests endlessly
+- work together with armor
+
+### Recipe
+| | | |
+|-|-|-|
+| · | `S` | · |
+| `B` | `L` | `B` |
+| · | · | · |
+
+`S` - string, `B` - empty bundle of any color, `L` - leather  
+A bundle with items inside doesn't fit the recipe, the recipe unlocks on getting a bundle
 
 ## Advancements
 ### Husbandry
@@ -214,8 +250,9 @@ The tab appears after the first petting or taming of a fox
 | Shine Bright Like a Fox | make the collar of own fox glow with a glow ink sac |
 | Sixteen Shades of Fox | all 16 colors on collars of own foxes, red counts on taming |
 | Say My Name | name own fox with a name tag |
-| Drip Check | put fox armor on own fox by clicking |
-| Berserker Armor | put netherite fox armor on by clicking |
+| Drip Check | put fox armor on own fox |
+| Berserker Armor | put netherite fox armor on own fox |
+| Pack Animal | own fox wears saddlebags with at least one item inside |
 | Your Wish Is My Command | give own fox a command |
 | Home Alone | come within 16 blocks of own fox on *Sit* or *Wander* after being away for a game day or longer |
 | Fantastic Mr. Fox | own fox on *Wander* kills a chicken, a rabbit or a fish, not reachable with `wander_hunting` off |

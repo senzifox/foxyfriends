@@ -18,13 +18,15 @@ English | [Русский](README.ru.md)
 - **Care** - 25 hp and 3 attack dmg, anyone can heal it with meat, fish or berries, and it slowly regenerates when left alone
 - **Petting** - sneak and right-click any fox with an empty hand, your own fox calms down and stays out of fights for a few seconds
 - **Drop it** - sneak and right-click your fox with an empty hand to take whatever it holds in its mouth
+- **Inventory** - look at your fox up close and open your inventory to see its mouth, armor and saddlebags, an item you put in its mouth stays there
 - **Health** - look at your fox to see its health above the hotbar
 - **Sleep** - at night your fox curls up at the foot of your bed, while wandering it naps on a nearby bed by day
 - **Breeding** - a baby of two tamed foxes is born tamed to whoever fed the first parent, with one tamed parent it's a coin flip
 - **Species** - dune foxes in deserts and savannas, bubblegum foxes in cherry groves, spice foxes in sparse jungles, rare silver foxes in taigas and very rare albinos of any species, kits take after a random parent
 - **Collar** - use any dye on your fox to recolor its collar, a glow ink sac makes it glow in the dark
-- **Armor** - leather, copper, iron, golden, diamond or netherite, right-click an adult fox with it to put it on, shears to take it off
-- **Advancements** - 39 advancements, statistics
+- **Armor** - leather, copper, iron, golden, diamond or netherite, right-click an adult fox with it or put it in the fox inventory, shears to take it off
+- **Saddlebags** - 5 slots on your adult fox, shulker boxes fit, hang them with a click or in the fox inventory, take them off with shears, everything stays inside
+- **Advancements** - 40 advancements, statistics
 
 More details in the [wiki](https://senzi.dev/foxyfriends/wiki/en)
 
@@ -42,6 +44,21 @@ More details in the [wiki](https://senzi.dev/foxyfriends/wiki/en)
 
 Netherite armor is upgraded from diamond at a smithing table  
 Leather armor can be dyed and washed in a cauldron, it also keeps a fox warm in powder snow
+
+</details>
+<details>
+<summary>Saddlebags recipe</summary>
+
+|&nbsp;|&nbsp;|&nbsp;|
+|-|-|-|
+|·|`S`|·|
+|`B`|`L`|`B`|
+|·|·|·|
+
+
+`S` - string  
+`B` - empty bundle of any color  
+`L` - leather
 
 </details>
 <details>
