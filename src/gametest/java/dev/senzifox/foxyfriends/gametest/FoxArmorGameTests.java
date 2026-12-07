@@ -6,18 +6,21 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
@@ -30,6 +33,8 @@ public class FoxArmorGameTests {
 	private static final BlockPos FOX_POS = new BlockPos(1, 0, 1);
 	private static final BlockPos BABY_POS = new BlockPos(1, 0, 4);
 	private static final int DISPENSE_TICKS = 10;
+	private static final int DAMAGE = 100;
+	private static final int EXPERIENCE = 10;
 
 	@GameTest
 	public void strangerCannotPutArmorOnFox(GameTestHelper helper) {
@@ -133,6 +138,42 @@ public class FoxArmorGameTests {
 			assertBare(helper, baby);
 			helper.succeed();
 		});
+	}
+
+	@GameTest
+	public void ownerExperienceMendsFoxArmor(GameTestHelper helper) {
+		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Fox fox = spawnTame(helper, owner);
+		ItemStack armor = wearDamagedMendingArmor(helper, fox);
+
+		touchExperienceOrb(helper, owner, fox);
+
+		helper.assertTrue(armor.getDamageValue() < DAMAGE, "owner experience should mend fox armor");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void strangerExperienceDoesNotMendFoxArmor(GameTestHelper helper) {
+		Fox fox = spawnTame(helper, helper.makeMockServerPlayer(GameType.SURVIVAL));
+		ItemStack armor = wearDamagedMendingArmor(helper, fox);
+
+		touchExperienceOrb(helper, helper.makeMockServerPlayer(GameType.SURVIVAL), fox);
+
+		helper.assertValueEqual(armor.getDamageValue(), DAMAGE, "fox armor damage");
+		helper.succeed();
+	}
+
+	private static ItemStack wearDamagedMendingArmor(GameTestHelper helper, Fox fox) {
+		ItemStack armor = new ItemStack(FoxArmor.IRON_FOX_ARMOR);
+		armor.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING), 1);
+		armor.setDamageValue(DAMAGE);
+		fox.setItemSlot(EquipmentSlot.BODY, armor);
+		return fox.getBodyArmorItem();
+	}
+
+	private static void touchExperienceOrb(GameTestHelper helper, Player player, Fox fox) {
+		player.setPos(fox.position());
+		new ExperienceOrb(helper.getLevel(), fox.getX(), fox.getY(), fox.getZ(), EXPERIENCE).playerTouch(player);
 	}
 
 	private static Fox spawnAdult(GameTestHelper helper) {
