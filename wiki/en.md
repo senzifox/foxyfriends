@@ -171,22 +171,48 @@ All tamed foxes have one, babies included, default color - red, the owner recolo
 A glow ink sac makes the collar glow in the dark, an ink sac removes the glow
 
 ## Armor
-| armor | protection |
-|-|-|
-| leather | 3 |
-| copper | 4 |
-| iron | 5 |
-| golden | 7 |
-| diamond | 11 |
-| netherite | 19 |
+| armor | protection | durability |
+|-|-|-|
+| leather | 3 | 80 |
+| copper | 4 | 176 |
+| iron | 5 | 240 |
+| golden | 7 | 112 |
+| diamond | 11 | 528 |
+| netherite | 19 | 592 |
 
 - put on by the owner with a click on an adult tamed fox, in the fox inventory or by a dispenser
 - taken off by the owner with shears
-- doesn't wear out, always drops on death
+- wears down with every hit on the fox, like player armor, disappears when broken
+- drops on the fox's death
 - not available for babies
 - leather is dyed at a crafting table, washed in a cauldron, protects from freezing in powder snow
 - netherite doesn't burn in lava
 - piglins love golden
+- in chests: copper, iron, golden or diamond horse armor turns into fox armor of the same material with a 20% chance
+
+### Repair
+- at an anvil with the material: leather, copper, iron or gold ingot, diamond, netherite ingot
+- by combining two in a crafting grid or grindstone
+- with Mending: experience the owner picks up also repairs the armor of their foxes within 16 blocks, the orb picks a random item with Mending among the owner's items and these foxes' armor
+
+### Enchantments
+Enchanted at an enchanting table and an anvil, the glint shows on the fox
+
+Vanilla: Protection, Fire Protection, Blast Protection, Projectile Protection, Thorns, Unbreaking, Mending, Curse of Binding, Curse of Vanishing
+- Curse of Binding - the armor can't be taken off with shears or in the fox inventory, creative mode takes it off
+- Curse of Vanishing - the armor disappears on the fox's death
+
+Fox armor only:
+
+| enchantment | effect | max level | incompatible with |
+|-|-|-|-|
+| Fast and Furry-ous | +10% speed per level | III | Just Keep Swimming |
+| Mousing | +10% jump strength and +1 block of safe fall per level | III | - |
+| Just Keep Swimming | +⅓ water speed and +1 oxygen per level | III | Fast and Furry-ous |
+| Thick Fur | +4 health per level | II | Healing Factor |
+| Healing Factor | 1 health every 10 / 7 / 5 seconds | III | Thick Fur |
+
+Found at an enchanting table, from librarians (at double price) and in books from chests
 
 ### Recipe
 | | | |
@@ -325,15 +351,21 @@ The fox's owner is available to vanilla commands via `on owner`, for example `/e
 | `#foxyfriends:spawns_cherry_foxes` | biomes where an appearing fox becomes a bubblegum fox | cherry grove |
 | `#foxyfriends:spawns_bengal_foxes` | biomes where an appearing fox becomes a spice fox | sparse jungle |
 | `#foxyfriends:spawns_silver_foxes` | biomes where an appearing fox becomes a silver fox with a 5% chance | `#minecraft:is_taiga` |
+| `#foxyfriends:fox_prey` | fox prey for Fantastic Mr. Fox | chicken, rabbit, cod, salmon, tropical fish, pufferfish |
+| `#foxyfriends:fox_treasures` | treasures from the fox's mouth for a hidden advancement | emerald, diamond, gold ingot, netherite ingot and scrap, amethyst shard, rabbit's foot, emerald, diamond, gold and netherite blocks |
+| `#foxyfriends:fox_armor` (items) | fox armor | all 6 materials |
+| `#foxyfriends:fox_armor` (enchantments) | enchantments only for fox armor | Fast and Furry-ous, Mousing, Just Keep Swimming, Thick Fur, Healing Factor |
 
 The mod adds to vanilla tags
 
 | tag | what is added |
 |-|-|
-| `minecraft:piglin_loved` | golden armor |
-| `minecraft:cauldron_can_remove_dye` | leather armor |
-| `minecraft:freeze_immune_wearables` | leather armor |
+| `minecraft:piglin_loved` | golden fox armor |
+| `minecraft:cauldron_can_remove_dye` | leather fox armor |
+| `minecraft:freeze_immune_wearables` | leather fox armor |
 | `minecraft:foxes_spawnable_on` | sand |
+| `minecraft:enchantable/chest_armor`, `enchantable/durability`, `enchantable/equippable` | `#foxyfriends:fox_armor` |
+| `minecraft:non_treasure`, `minecraft:double_trade_price` (enchantments) | `#foxyfriends:fox_armor` |
 
 ## Compatibility
 Jade and other mods showing a pet's owner - tamed foxes implement vanilla `OwnableEntity`

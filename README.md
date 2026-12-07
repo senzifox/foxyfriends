@@ -24,7 +24,7 @@ English | [Русский](README.ru.md)
 - **Breeding** - a baby of two tamed foxes is born tamed to whoever fed the first parent, with one tamed parent it's a coin flip
 - **Species** - dune foxes in deserts and savannas, bubblegum foxes in cherry groves, spice foxes in sparse jungles, rare silver foxes in taigas and very rare albinos of any species, kits take after a random parent
 - **Collar** - use any dye on your fox to recolor its collar, a glow ink sac makes it glow in the dark
-- **Armor** - leather, copper, iron, golden, diamond or netherite, right-click an adult fox with it or put it in the fox inventory, shears to take it off
+- **Armor** - leather, copper, iron, golden, diamond or netherite, right-click an adult fox with it or put it in the fox inventory, shears to take it off, wears down and gets repaired, takes vanilla enchantments and 5 of its own, sometimes found in chests instead of horse armor
 - **Saddlebags** - 5 slots on your adult fox, shulker boxes fit, hang them with a click or in the fox inventory, take them off with shears, everything stays inside
 - **Advancements** - 40 advancements, statistics
 
@@ -74,7 +74,7 @@ Leather armor can be dyed and washed in a cauldron, it also keeps a fox warm in 
 <details>
 <summary>Config</summary>
 
-`config/foxyfriends.json` on the server - Wander hunting, wild taming chance, tamed fox health, damage and regeneration, `/foxyfriends reload`  
+`config/foxyfriends.json` on the server - Wander hunting, wild taming chance, tamed fox health, damage and regeneration, new species, `/foxyfriends reload`  
 `config/foxyfriends-client.json` on the client - fox health above the hotbar  
 With [Mod Menu](https://modrinth.com/mod/modmenu) and [YACL](https://modrinth.com/mod/yacl) both can be edited in game
 
