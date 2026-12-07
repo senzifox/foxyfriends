@@ -1,0 +1,35 @@
+{
+  "anvil_cost": 4,
+  "description": {
+    "translate": "enchantment.foxyfriends.swift_paws"
+  },
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.1,
+          "per_level_above_first": 0.1
+        },
+        "attribute": "minecraft:movement_speed",
+        "id": "foxyfriends:enchantment.swift_paws",
+        "operation": "add_multiplied_base"
+      }
+    ]
+  },
+  "exclusive_set": "#foxyfriends:exclusive_set/fox_movement",
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 10
+  },
+  "max_level": 3,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 10
+  },
+  "slots": [
+    "body"
+  ],
+  "supported_items": "#foxyfriends:fox_armor",
+  "weight": 2
+}

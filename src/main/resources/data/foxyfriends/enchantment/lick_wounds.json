@@ -1,0 +1,40 @@
+{
+  "anvil_cost": 8,
+  "description": {
+    "translate": "enchantment.foxyfriends.lick_wounds"
+  },
+  "effects": {
+    "minecraft:tick": [
+      {
+        "effect": {
+          "type": "foxyfriends:heal",
+          "amount": 1.0,
+          "interval": {
+            "type": "minecraft:lookup",
+            "values": [
+              200.0,
+              140.0,
+              100.0
+            ],
+            "fallback": 100.0
+          }
+        }
+      }
+    ]
+  },
+  "exclusive_set": "#foxyfriends:exclusive_set/fox_vitality",
+  "max_cost": {
+    "base": 60,
+    "per_level_above_first": 20
+  },
+  "max_level": 3,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 20
+  },
+  "slots": [
+    "body"
+  ],
+  "supported_items": "#foxyfriends:fox_armor",
+  "weight": 1
+}

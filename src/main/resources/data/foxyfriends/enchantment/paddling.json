@@ -1,0 +1,45 @@
+{
+  "anvil_cost": 4,
+  "description": {
+    "translate": "enchantment.foxyfriends.paddling"
+  },
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 0.33333334,
+          "per_level_above_first": 0.33333334
+        },
+        "attribute": "minecraft:water_movement_efficiency",
+        "id": "foxyfriends:enchantment.paddling",
+        "operation": "add_value"
+      },
+      {
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 1.0,
+          "per_level_above_first": 1.0
+        },
+        "attribute": "minecraft:oxygen_bonus",
+        "id": "foxyfriends:enchantment.paddling",
+        "operation": "add_value"
+      }
+    ]
+  },
+  "exclusive_set": "#foxyfriends:exclusive_set/fox_movement",
+  "max_cost": {
+    "base": 25,
+    "per_level_above_first": 10
+  },
+  "max_level": 3,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 10
+  },
+  "slots": [
+    "body"
+  ],
+  "supported_items": "#foxyfriends:fox_armor",
+  "weight": 2
+}

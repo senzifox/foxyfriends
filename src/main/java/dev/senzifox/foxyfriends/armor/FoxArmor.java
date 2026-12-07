@@ -65,6 +65,7 @@ public final class FoxArmor {
 	public static void init() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.WOLF_ARMOR, ITEMS.toArray(ItemLike[]::new)));
 		LootTableEvents.MODIFY_DROPS.register(FoxArmor::shareHorseArmorInChests);
+		Registry.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, FoxyFriends.id("heal"), HealEffect.CODEC);
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {

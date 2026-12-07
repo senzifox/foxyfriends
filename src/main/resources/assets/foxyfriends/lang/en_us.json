@@ -133,5 +133,10 @@
   "item.foxyfriends.diamond_fox_armor": "Diamond Fox Armor",
   "item.foxyfriends.netherite_fox_armor": "Netherite Fox Armor",
   "container.foxyfriends.fox": "Fox",
-  "item.foxyfriends.fox_saddlebags": "Fox Saddlebags"
+  "item.foxyfriends.fox_saddlebags": "Fox Saddlebags",
+  "enchantment.foxyfriends.swift_paws": "Fast and Furry-ous",
+  "enchantment.foxyfriends.pounce": "Mousing",
+  "enchantment.foxyfriends.paddling": "Just Keep Swimming",
+  "enchantment.foxyfriends.vitality": "Thick Fur",
+  "enchantment.foxyfriends.lick_wounds": "Healing Factor"
 }

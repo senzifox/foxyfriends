@@ -1,0 +1,35 @@
+{
+  "anvil_cost": 8,
+  "description": {
+    "translate": "enchantment.foxyfriends.vitality"
+  },
+  "effects": {
+    "minecraft:attributes": [
+      {
+        "amount": {
+          "type": "minecraft:linear",
+          "base": 4.0,
+          "per_level_above_first": 4.0
+        },
+        "attribute": "minecraft:max_health",
+        "id": "foxyfriends:enchantment.vitality",
+        "operation": "add_value"
+      }
+    ]
+  },
+  "exclusive_set": "#foxyfriends:exclusive_set/fox_vitality",
+  "max_cost": {
+    "base": 60,
+    "per_level_above_first": 20
+  },
+  "max_level": 2,
+  "min_cost": {
+    "base": 10,
+    "per_level_above_first": 20
+  },
+  "slots": [
+    "body"
+  ],
+  "supported_items": "#foxyfriends:fox_armor",
+  "weight": 1
+}
