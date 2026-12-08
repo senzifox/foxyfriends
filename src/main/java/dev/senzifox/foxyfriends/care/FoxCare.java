@@ -56,14 +56,14 @@ public final class FoxCare {
 		}
 
 		FoxyFriendsConfig config = FoxConfig.get();
-		if (fox.tickCount % config.regenIntervalTicks() == 0 && fox.isAlive() && isWounded(fox) && fox.getLastDamageSource(config.regenCalmTicks()) == null) {
+		if (fox.tickCount % config.regenIntervalTicks() == 0 && fox.isAlive() && hasMissingHealth(fox) && fox.getLastDamageSource(config.regenCalmTicks()) == null) {
 			fox.heal(config.regenAmount());
 		}
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (!stack.is(HEALING_FOOD) || !FoxOwnership.isTame(fox) || !isWounded(fox)) {
+		if (!stack.is(HEALING_FOOD) || !FoxOwnership.isTame(fox) || !hasMissingHealth(fox)) {
 			return null;
 		}
 
@@ -81,7 +81,7 @@ public final class FoxCare {
 		return InteractionResult.SUCCESS;
 	}
 
-	private static boolean isWounded(Fox fox) {
+	private static boolean hasMissingHealth(Fox fox) {
 		return fox.getHealth() < fox.getMaxHealth();
 	}
 

@@ -21,19 +21,19 @@ import net.minecraft.world.phys.Vec3;
 
 public class FoxCareGameTests {
 	private static final BlockPos FOX_POS = new BlockPos(1, 1, 1);
-	private static final float WOUND = 6.0F;
+	private static final float MISSING_HEALTH = 6.0F;
 
 	@GameTest
-	public void woundedFoxHealsOnBerriesInsteadOfBreeding(GameTestHelper helper) {
+	public void hurtFoxHealsOnBerriesInsteadOfBreeding(GameTestHelper helper) {
 		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
-		fox.setHealth(fox.getMaxHealth() - WOUND);
+		fox.setHealth(fox.getMaxHealth() - MISSING_HEALTH);
 		float before = fox.getHealth();
 
 		ItemStack left = feed(fox, owner, Items.SWEET_BERRIES);
 
-		helper.assertTrue(fox.getHealth() > before, "wounded fox should heal");
-		helper.assertFalse(fox.isInLove(), "wounded fox should not fall in love");
+		helper.assertTrue(fox.getHealth() > before, "hurt fox should heal");
+		helper.assertFalse(fox.isInLove(), "hurt fox should not fall in love");
 		helper.assertTrue(left.isEmpty(), "berries should be eaten");
 		helper.succeed();
 	}
