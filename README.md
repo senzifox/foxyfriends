@@ -16,6 +16,7 @@ English | [Русский](README.ru.md)
 - **Commands** - right-click your fox with an empty hand to give it a command: *Follow* (wow), *Sit* (dozes off when calm and sheltered) or *Wander* (roams around its home point, behavior mostly like vanilla)
 - **Defense** - defends you from anyone who hurts you, joins your fights and strikes back when attacked
 - **Care** - 25 hp and 3 attack dmg, anyone can heal it with meat, fish or berries, and it slowly regenerates when left alone
+- **Down, Not Out** - instead of dying your tamed fox goes down wounded and waits for anyone to revive it with a golden apple, only `/kill` and the void can kill it
 - **Petting** - sneak and right-click any fox with an empty hand, your own fox calms down and stays out of fights for a few seconds
 - **Drop it** - sneak and right-click your fox with an empty hand to take whatever it holds in its mouth
 - **Inventory** - look at your fox up close and open your inventory to see its mouth, armor and saddlebags, an item you put in its mouth stays there
@@ -26,7 +27,7 @@ English | [Русский](README.ru.md)
 - **Collar** - use any dye on your fox to recolor its collar, a glow ink sac makes it glow in the dark
 - **Armor** - leather, copper, iron, golden, diamond or netherite, right-click an adult fox with it or put it in the fox inventory, shears to take it off, wears down and gets repaired, takes vanilla enchantments and 5 of its own, sometimes found in chests instead of horse armor
 - **Saddlebags** - 5 slots on your adult fox, shulker boxes fit, hang them with a click or in the fox inventory, take them off with shears, everything stays inside
-- **Advancements** - 40 advancements, statistics
+- **Advancements** - 41 advancements, statistics
 
 More details in the [wiki](https://senzi.dev/foxyfriends/wiki/en)
 
@@ -68,13 +69,14 @@ Leather armor can be dyed and washed in a cauldron, it also keeps a fox warm in 
 |-|-|
 | `#foxyfriends:fox_taming_food` | items that tame foxes |
 | `#foxyfriends:fox_healing_food` | items that heal tamed foxes |
+| `#foxyfriends:fox_revive_food` | items that revive wounded foxes |
 | `#foxyfriends:fox_wont_attack` | entities tamed foxes never attack |
 
 </details>
 <details>
 <summary>Config</summary>
 
-`config/foxyfriends.json` on the server - Wander hunting, wild taming chance, tamed fox health, damage and regeneration, new species, `/foxyfriends reload`  
+`config/foxyfriends.json` on the server - Wander hunting, wild taming chance, tamed fox health, damage and regeneration, wounding instead of death, new species, `/foxyfriends reload`  
 `config/foxyfriends-client.json` on the client - fox health above the hotbar  
 With [Mod Menu](https://modrinth.com/mod/modmenu) and [YACL](https://modrinth.com/mod/yacl) both can be edited in game
 

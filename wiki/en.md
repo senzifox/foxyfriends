@@ -43,7 +43,7 @@ A fox trusts the player who bred it, as in vanilla
 | attack damage | 2 | 3 (`tamed_attack_damage`) |
 
 On taming the fox heals to full, trusts its owner and gets a [collar](#collar)  
-Death of a tamed fox - message to the owner, like with wolves, depends on the `showDeathMessages` game rule  
+Death of a tamed fox - message to the owner, like with wolves, depends on the `showDeathMessages` game rule, with `wounded_instead_of_death` on the fox is [wounded](#wounded) instead  
 Only the owner can name a tamed fox with a name tag, a wild one - any player
 
 ## Commands
@@ -112,6 +112,15 @@ Food isn't used up at full health
 
 ### Indicator
 Health of own fox shows above the hotbar when looking at it and when it gets hurt within 32 blocks, visible to the owner only, turned off in the client config (`health_actionbar`)
+
+### Wounded
+Instead of dying a tamed fox goes down wounded with 1 health, turned off in the server config (`wounded_instead_of_death`)  
+A totem of undying in the mouth saves the fox first  
+Only damage that bypasses invulnerability kills a wounded fox: `/kill`, the void  
+A wounded fox lies with its eyes closed and whimpers, takes no damage, mobs ignore it, keeps its mouth item, ignores commands and healing food, can be petted and pulled on a lead  
+The owner gets a chat message with coordinates, depends on the `showDeathMessages` game rule  
+Revive - golden apple or enchanted golden apple (`#foxyfriends:fox_revive_food`), any player can revive, one is enough  
+A revived fox gets 1 health plus the food's hunger value (golden apple - 5), the food's effects, Weakness and Slowness for 60 seconds, and goes back to its command
 
 ## Petting
 Sneak + right-click any fox with an empty hand, effect - hearts, a sound, the fox "squashes"  
@@ -289,6 +298,7 @@ The tab appears after the first petting or taming of a fox
 | I Need Your Clothes, Your Boots… | take an item from the mouth of own fox |
 | [The Fox's Share](#spoiler) | take a treasure from the mouth of own fox: emerald, diamond, gold, netherite, amethyst shard, rabbit's foot or their blocks, also any rare or epic item, enchanted ones included |
 | Need a Medic! | feed own fox with 20% health or less |
+| Clear! | revive own wounded fox |
 | Chill Guy | pet own fox while it fights or was just hurt |
 | Outfoxed | own fox kills the mob that last hurt the owner or that the owner last hurt |
 | [Armed and Fluffy](#spoiler) | like Outfoxed, with a weapon in the fox's mouth: sword, spear, axe or mace (`#minecraft:enchantable/weapon`) |
@@ -319,6 +329,7 @@ Rows in the vanilla statistics menu, counted since the mod was installed
 | `wild_tame_chance` | `0.1` | 0–1 | chance to tame a wild fox per feeding |
 | `tamed_max_health` | `25.0` | 1–1024 | health of a tamed fox |
 | `tamed_attack_damage` | `3.0` | 0–2048 | attack damage of a tamed fox |
+| `wounded_instead_of_death` | `true` | bool | a tamed fox is wounded instead of dying |
 | `regen_amount` | `1.0` | 0–1024 | health per regeneration |
 | `regen_interval_ticks` | `600` | 1–72000 | ticks between regenerations |
 | `regen_calm_ticks` | `200` | 0–72000 | ticks without damage before regeneration starts |
@@ -346,6 +357,7 @@ The fox's owner is available to vanilla commands via `on owner`, for example `/e
 |-|-|-|
 | `#foxyfriends:fox_taming_food` | taming food | raw chicken, rabbit, cod, salmon, tropical fish |
 | `#foxyfriends:fox_healing_food` | healing food | raw and cooked meat and fish, sweet and glow berries |
+| `#foxyfriends:fox_revive_food` | food that revives a wounded fox | golden apple, enchanted golden apple |
 | `#foxyfriends:fox_wont_attack` | mobs tamed foxes never attack | creeper, ghast, happy ghast, armor stand, iron golem, warden, ravager, wither, ender dragon, elder guardian |
 | `#foxyfriends:spawns_corsac_foxes` | biomes where an appearing fox becomes a dune fox | desert, `#minecraft:is_savanna` |
 | `#foxyfriends:spawns_cherry_foxes` | biomes where an appearing fox becomes a bubblegum fox | cherry grove |
