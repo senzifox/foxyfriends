@@ -2,6 +2,8 @@ package dev.senzifox.foxyfriends.mixin;
 
 import dev.senzifox.foxyfriends.care.FoxCare;
 import dev.senzifox.foxyfriends.mouth.FoxMouth;
+import dev.senzifox.foxyfriends.wounded.FoxWounds;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,10 +21,37 @@ public abstract class LivingEntityMixin {
 	@Shadow
 	protected abstract void doHurtEquipment(DamageSource source, float damage, EquipmentSlot... slots);
 
-	@Inject(method = "checkTotemDeathProtection", at = @At("RETURN"))
-	private void foxyfriends$rewardTotemSavingFox(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-		if (cir.getReturnValueZ() && (Object) this instanceof Fox fox) {
+	@Inject(method = "checkTotemDeathProtection", at = @At("RETURN"), cancellable = true)
+	private void foxyfriends$saveFoxFromDeath(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+		if (!((Object) this instanceof Fox fox)) {
+			return;
+		}
+
+		if (cir.getReturnValueZ()) {
 			FoxCare.onSavedByTotem(fox);
+		} else if (FoxWounds.tryWound(fox, source)) {
+			cir.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "isInvulnerableTo", at = @At("HEAD"), cancellable = true)
+	private void foxyfriends$protectWoundedFox(ServerLevel level, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+		if ((Object) this instanceof Fox fox && FoxWounds.isProtectedFrom(fox, source)) {
+			cir.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "canBeSeenAsEnemy", at = @At("HEAD"), cancellable = true)
+	private void foxyfriends$hideWoundedFoxFromEnemies(CallbackInfoReturnable<Boolean> cir) {
+		if ((Object) this instanceof Fox fox && FoxWounds.isWounded(fox)) {
+			cir.setReturnValue(false);
+		}
+	}
+
+	@Inject(method = "heal", at = @At("HEAD"), cancellable = true)
+	private void foxyfriends$keepWoundedFoxDown(float amount, CallbackInfo ci) {
+		if ((Object) this instanceof Fox fox && FoxWounds.isWounded(fox)) {
+			ci.cancel();
 		}
 	}
 

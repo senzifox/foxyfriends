@@ -15,6 +15,7 @@ public class FoxConfigGameTests {
 			FoxyFriendsConfig.DEFAULT.wildTameChance(),
 			FoxyFriendsConfig.DEFAULT.tamedMaxHealth(),
 			FoxyFriendsConfig.DEFAULT.tamedAttackDamage(),
+			FoxyFriendsConfig.DEFAULT.woundedInsteadOfDeath(),
 			FoxyFriendsConfig.DEFAULT.regenAmount(),
 			FoxyFriendsConfig.DEFAULT.regenIntervalTicks(),
 			FoxyFriendsConfig.DEFAULT.regenCalmTicks(),

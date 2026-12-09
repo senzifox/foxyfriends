@@ -27,6 +27,7 @@ public final class FoxConfigScreen {
 	private float wildTameChance;
 	private double tamedMaxHealth;
 	private double tamedAttackDamage;
+	private boolean woundedInsteadOfDeath;
 	private float regenAmount;
 	private int regenIntervalTicks;
 	private int regenCalmTicks;
@@ -38,6 +39,7 @@ public final class FoxConfigScreen {
 		wildTameChance = config.wildTameChance();
 		tamedMaxHealth = config.tamedMaxHealth();
 		tamedAttackDamage = config.tamedAttackDamage();
+		woundedInsteadOfDeath = config.woundedInsteadOfDeath();
 		regenAmount = config.regenAmount();
 		regenIntervalTicks = config.regenIntervalTicks();
 		regenCalmTicks = config.regenCalmTicks();
@@ -66,6 +68,7 @@ public final class FoxConfigScreen {
 						opt -> DoubleFieldControllerBuilder.create(opt).range(1.0, 1024.0)))
 					.option(option("tamed_attack_damage", DEFAULT.tamedAttackDamage(), () -> tamedAttackDamage, value -> tamedAttackDamage = value,
 						opt -> DoubleFieldControllerBuilder.create(opt).range(0.0, 2048.0)))
+					.option(option("wounded_instead_of_death", DEFAULT.woundedInsteadOfDeath(), () -> woundedInsteadOfDeath, value -> woundedInsteadOfDeath = value, TickBoxControllerBuilder::create))
 					.build())
 				.group(OptionGroup.createBuilder()
 					.name(Component.translatable("config.foxyfriends.group.regen"))
@@ -90,7 +93,7 @@ public final class FoxConfigScreen {
 	}
 
 	private void save() {
-		FoxyFriendsConfig config = new FoxyFriendsConfig(wanderHunting, wildTameChance, tamedMaxHealth, tamedAttackDamage, regenAmount, regenIntervalTicks, regenCalmTicks, newSpecies);
+		FoxyFriendsConfig config = new FoxyFriendsConfig(wanderHunting, wildTameChance, tamedMaxHealth, tamedAttackDamage, woundedInsteadOfDeath, regenAmount, regenIntervalTicks, regenCalmTicks, newSpecies);
 		FoxConfig.update(config, Minecraft.getInstance().getSingleplayerServer());
 		FoxClientConfig.update(new FoxyFriendsClientConfig(healthActionbar));
 	}

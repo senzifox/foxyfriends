@@ -8,6 +8,7 @@ import dev.senzifox.foxyfriends.mode.FoxModes;
 import dev.senzifox.foxyfriends.mouth.FoxMouth;
 import dev.senzifox.foxyfriends.pat.FoxPatting;
 import dev.senzifox.foxyfriends.taming.FoxTaming;
+import dev.senzifox.foxyfriends.wounded.FoxWounds;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.animal.Animal;
@@ -24,6 +25,10 @@ public abstract class AnimalMixin {
 	private void foxyfriends$interactWithFox(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
 		if ((Object) this instanceof Fox fox) {
 			InteractionResult result = FoxTaming.interact(fox, player, hand);
+			if (result == null) {
+				result = FoxWounds.interact(fox, player, hand);
+			}
+
 			if (result == null) {
 				result = FoxCare.interact(fox, player, hand);
 			}
@@ -50,6 +55,10 @@ public abstract class AnimalMixin {
 
 			if (result == null) {
 				result = FoxModes.interact(fox, player, hand);
+			}
+
+			if (result == null && FoxWounds.isWounded(fox)) {
+				result = InteractionResult.PASS;
 			}
 
 			if (result != null) {

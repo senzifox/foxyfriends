@@ -20,7 +20,8 @@
 			"dev.senzifox.foxyfriends.gametest.FoxConfigGameTests",
 			"dev.senzifox.foxyfriends.gametest.FoxWaitingGameTests",
 			"dev.senzifox.foxyfriends.gametest.FoxInventoryGameTests",
-			"dev.senzifox.foxyfriends.gametest.FoxCareGameTests"
+			"dev.senzifox.foxyfriends.gametest.FoxCareGameTests",
+			"dev.senzifox.foxyfriends.gametest.FoxWoundedGameTests"
 		]
 	},
 	"depends": {

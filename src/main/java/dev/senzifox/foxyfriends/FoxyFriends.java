@@ -20,6 +20,7 @@ import dev.senzifox.foxyfriends.stats.FoxStats;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import dev.senzifox.foxyfriends.taming.FoxTaming;
 import dev.senzifox.foxyfriends.travel.FoxTravel;
+import dev.senzifox.foxyfriends.wounded.FoxWounds;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 
@@ -37,6 +38,7 @@ public class FoxyFriends implements ModInitializer {
 		FoxHunting.init();
 		FoxKills.init();
 		FoxCare.init();
+		FoxWounds.init();
 		FoxCollar.init();
 		FoxArmor.init();
 		FoxInventory.init();

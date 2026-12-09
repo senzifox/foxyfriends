@@ -5,6 +5,7 @@ import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
+import dev.senzifox.foxyfriends.wounded.FoxWounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -75,7 +76,7 @@ public final class FoxModes {
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
-		if (hand != InteractionHand.MAIN_HAND || player.isSecondaryUseActive() || !player.getItemInHand(hand).isEmpty() || !FoxOwnership.isOwnedBy(fox, player)) {
+		if (hand != InteractionHand.MAIN_HAND || player.isSecondaryUseActive() || !player.getItemInHand(hand).isEmpty() || !FoxOwnership.isOwnedBy(fox, player) || FoxWounds.isWounded(fox)) {
 			return null;
 		}
 

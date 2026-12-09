@@ -5,6 +5,7 @@ import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.config.FoxyFriendsConfig;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
+import dev.senzifox.foxyfriends.wounded.FoxWounds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -63,7 +64,7 @@ public final class FoxCare {
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		if (!stack.is(HEALING_FOOD) || !FoxOwnership.isTame(fox) || !hasMissingHealth(fox)) {
+		if (!stack.is(HEALING_FOOD) || !FoxOwnership.isTame(fox) || !hasMissingHealth(fox) || FoxWounds.isWounded(fox)) {
 			return null;
 		}
 

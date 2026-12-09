@@ -19,6 +19,7 @@ import dev.senzifox.foxyfriends.species.FoxSpeciesData;
 import dev.senzifox.foxyfriends.species.FoxSpeciesSpawns;
 import dev.senzifox.foxyfriends.taming.FoxBreeding;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
+import dev.senzifox.foxyfriends.wounded.FoxWounds;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
@@ -83,9 +84,29 @@ public abstract class FoxMixin extends Animal implements OwnableEntity {
 		FoxWaiting.tick((Fox) (Object) this);
 	}
 
+	@Inject(method = "aiStep", at = @At("TAIL"))
+	private void foxyfriends$whimperWhenWounded(CallbackInfo ci) {
+		FoxWounds.tick((Fox) (Object) this);
+	}
+
+	@Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
+	private void foxyfriends$lieStillWhenWounded(CallbackInfoReturnable<Boolean> cir) {
+		if (FoxWounds.isWounded((Fox) (Object) this)) {
+			cir.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "setSleeping", at = @At("HEAD"), cancellable = true)
+	private void foxyfriends$stayDownWhenWounded(boolean sleeping, CallbackInfo ci) {
+		if (!sleeping && FoxWounds.isWounded((Fox) (Object) this)) {
+			ci.cancel();
+		}
+	}
+
 	@Inject(method = "canHoldItem", at = @At("HEAD"), cancellable = true)
 	private void foxyfriends$keepMouthItem(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-		if (FoxArmor.isFoxArmor(stack) || FoxSaddlebags.isSaddlebags(stack) || FoxMouth.keepsOwnerItem((Fox) (Object) this)) {
+		Fox fox = (Fox) (Object) this;
+		if (FoxArmor.isFoxArmor(stack) || FoxSaddlebags.isSaddlebags(stack) || FoxMouth.keepsOwnerItem(fox) || FoxWounds.isWounded(fox)) {
 			cir.setReturnValue(false);
 		}
 	}
