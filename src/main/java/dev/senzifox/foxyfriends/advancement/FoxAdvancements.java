@@ -30,6 +30,7 @@ public final class FoxAdvancements {
 	public static final PlayerTrigger FOX_SAVED_BY_TOTEM = new PlayerTrigger();
 	public static final PlayerTrigger RAID_WON_WITH_FOX = new PlayerTrigger();
 	public static final FoxEquipmentChangedTrigger FOX_EQUIPMENT_CHANGED = new FoxEquipmentChangedTrigger();
+	public static final PlayerTrigger REVIVED_FOX = new PlayerTrigger();
 
 	private FoxAdvancements() {
 	}
@@ -55,6 +56,7 @@ public final class FoxAdvancements {
 		Registry.register(BuiltInRegistries.TRIGGER_TYPES, FoxyFriends.id("fox_saved_by_totem"), FOX_SAVED_BY_TOTEM);
 		Registry.register(BuiltInRegistries.TRIGGER_TYPES, FoxyFriends.id("raid_won_with_fox"), RAID_WON_WITH_FOX);
 		Registry.register(BuiltInRegistries.TRIGGER_TYPES, FoxyFriends.id("fox_equipment_changed"), FOX_EQUIPMENT_CHANGED);
+		Registry.register(BuiltInRegistries.TRIGGER_TYPES, FoxyFriends.id("revived_fox"), REVIVED_FOX);
 		ResourceLoader.registerBuiltinPack(
 			FoxyFriends.id("advancement_tab"),
 			FabricLoader.getInstance().getModContainer(FoxyFriends.MOD_ID).orElseThrow(),

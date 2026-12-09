@@ -2,6 +2,7 @@ package dev.senzifox.foxyfriends.wounded;
 
 import com.mojang.serialization.Codec;
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
 import dev.senzifox.foxyfriends.mode.FoxModes;
@@ -110,6 +111,9 @@ public final class FoxWounds {
 		if (!fox.level().isClientSide()) {
 			revive(fox, stack.copyWithCount(1));
 			stack.consume(1, player);
+			if (player instanceof ServerPlayer serverPlayer && FoxOwnership.isOwnedBy(fox, serverPlayer)) {
+				FoxAdvancements.REVIVED_FOX.trigger(serverPlayer);
+			}
 		}
 
 		return InteractionResult.SUCCESS;

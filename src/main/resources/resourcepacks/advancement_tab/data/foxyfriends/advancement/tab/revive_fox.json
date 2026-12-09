@@ -1,0 +1,25 @@
+{
+  "parent": "foxyfriends:tab/save_fox",
+  "criteria": {
+    "revive_fox": {
+      "trigger": "foxyfriends:revived_fox"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.foxyfriends.revive_fox.description"
+    },
+    "icon": {
+      "id": "minecraft:enchanted_golden_apple"
+    },
+    "title": {
+      "translate": "advancements.foxyfriends.revive_fox.title"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "revive_fox"
+    ]
+  ]
+}
