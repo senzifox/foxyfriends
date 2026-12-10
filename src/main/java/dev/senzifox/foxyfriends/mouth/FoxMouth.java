@@ -1,11 +1,10 @@
 package dev.senzifox.foxyfriends.mouth;
 
 import com.mojang.serialization.Codec;
-import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
+import dev.senzifox.foxyfriends.platform.FoxAttachment;
+import dev.senzifox.foxyfriends.platform.FoxAttachments;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -17,9 +16,9 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxMouth {
-	private static final AttachmentType<Boolean> HOLDS_OWNER_ITEM = AttachmentRegistry.create(
-		FoxyFriends.id("holds_owner_item"),
-		builder -> builder.persistent(Codec.BOOL)
+	private static final FoxAttachment<Boolean> HOLDS_OWNER_ITEM = FoxAttachments.saved(
+		"holds_owner_item",
+		Codec.BOOL
 	);
 
 	private FoxMouth() {
@@ -30,16 +29,16 @@ public final class FoxMouth {
 
 	public static void rememberOwnerItem(Fox fox) {
 		if (!fox.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
-			fox.setAttached(HOLDS_OWNER_ITEM, true);
+			HOLDS_OWNER_ITEM.set(fox, true);
 		}
 	}
 
 	public static void forgetOwnerItem(Fox fox) {
-		fox.removeAttached(HOLDS_OWNER_ITEM);
+		HOLDS_OWNER_ITEM.remove(fox);
 	}
 
 	public static boolean keepsOwnerItem(Fox fox) {
-		return fox.hasAttached(HOLDS_OWNER_ITEM) && !fox.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
+		return HOLDS_OWNER_ITEM.isAttachedTo(fox) && !fox.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty();
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {

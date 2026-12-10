@@ -1,23 +1,22 @@
 package dev.senzifox.foxyfriends.pat;
 
-import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
+import dev.senzifox.foxyfriends.platform.FoxAttachment;
+import dev.senzifox.foxyfriends.platform.FoxAttachments;
 import dev.senzifox.foxyfriends.stats.FoxStats;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.UUID;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.fox.Fox;
@@ -29,8 +28,8 @@ public final class FoxPatting {
 	private static final int CALM_TICKS = 100;
 	private static final String FOX_AT_HEART_NAME = "senzifox";
 	private static final UUID FOX_AT_HEART_ID = UUID.fromString("31351c6b-0fa4-46ae-8ae2-912bb3dab8ac");
-	private static final AttachmentType<Long> LAST_PAT = AttachmentRegistry.create(FoxyFriends.id("last_pat"));
-	private static final AttachmentType<Long> CALM_UNTIL = AttachmentRegistry.create(FoxyFriends.id("calm_until"));
+	private static final FoxAttachment<Long> LAST_PAT = FoxAttachments.unsaved("last_pat");
+	private static final FoxAttachment<Long> CALM_UNTIL = FoxAttachments.unsaved("calm_until");
 
 	private FoxPatting() {
 	}
@@ -58,7 +57,7 @@ public final class FoxPatting {
 	}
 
 	public static boolean isCalm(Fox fox) {
-		Long until = fox.getAttached(CALM_UNTIL);
+		Long until = CALM_UNTIL.get(fox);
 		return until != null && fox.level().getGameTime() < until;
 	}
 
@@ -81,7 +80,7 @@ public final class FoxPatting {
 
 	private static InteractionResult pat(Player patter, Entity patted) {
 		if (patted.level() instanceof ServerLevel level && isCooledDown(patted, level)) {
-			patted.setAttached(LAST_PAT, level.getGameTime());
+			LAST_PAT.set(patted, level.getGameTime());
 			if (patter instanceof ServerPlayer serverPatter) {
 				if (patted instanceof Fox) {
 					serverPatter.awardStat(FoxStats.FOXES_PATTED);
@@ -107,7 +106,7 @@ public final class FoxPatting {
 			return;
 		}
 
-		fox.setAttached(CALM_UNTIL, fox.level().getGameTime() + CALM_TICKS);
+		CALM_UNTIL.set(fox, fox.level().getGameTime() + CALM_TICKS);
 		fox.getNavigation().stop();
 		fox.setLastHurtByMob(null);
 		fox.setTarget(null);
@@ -118,7 +117,7 @@ public final class FoxPatting {
 	}
 
 	private static boolean isCooledDown(Entity patted, ServerLevel level) {
-		Long last = patted.getAttached(LAST_PAT);
+		Long last = LAST_PAT.get(patted);
 		return last == null || level.getGameTime() - last >= COOLDOWN_TICKS;
 	}
 }

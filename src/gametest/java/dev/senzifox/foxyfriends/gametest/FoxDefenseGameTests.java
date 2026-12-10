@@ -89,7 +89,7 @@ public class FoxDefenseGameTests {
 	private static Fox spawnGuard(GameTestHelper helper, LivingEntity owner) {
 		Fox fox = helper.spawn(EntityTypes.FOX, FOX_POS);
 		fox.setAge(0);
-		fox.setAttached(FoxOwnership.OWNER, EntityReference.of(owner));
+		FoxOwnership.OWNER.set(fox, EntityReference.of(owner));
 		return fox;
 	}
 

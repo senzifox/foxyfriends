@@ -1,12 +1,10 @@
 package dev.senzifox.foxyfriends.collar;
 
 import com.mojang.serialization.Codec;
-import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
+import dev.senzifox.foxyfriends.platform.FoxAttachment;
+import dev.senzifox.foxyfriends.platform.FoxAttachments;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -28,18 +26,16 @@ public final class FoxCollar {
 	public static final DyeColor DEFAULT_COLOR = DyeColor.RED;
 	private static final int GLOW_PARTICLE_CHANCE = 10;
 
-	public static final AttachmentType<DyeColor> COLOR = AttachmentRegistry.create(
-		FoxyFriends.id("collar"),
-		builder -> builder
-			.persistent(DyeColor.CODEC)
-			.syncWith(DyeColor.STREAM_CODEC, AttachmentSyncPredicate.all())
+	public static final FoxAttachment<DyeColor> COLOR = FoxAttachments.synced(
+		"collar",
+		DyeColor.CODEC,
+		DyeColor.STREAM_CODEC
 	);
 
-	public static final AttachmentType<Boolean> GLOW = AttachmentRegistry.create(
-		FoxyFriends.id("collar_glow"),
-		builder -> builder
-			.persistent(Codec.BOOL)
-			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())
+	public static final FoxAttachment<Boolean> GLOW = FoxAttachments.synced(
+		"collar_glow",
+		Codec.BOOL,
+		ByteBufCodecs.BOOL
 	);
 
 	private FoxCollar() {
@@ -55,11 +51,11 @@ public final class FoxCollar {
 	}
 
 	public static DyeColor getColor(Fox fox) {
-		return fox.getAttachedOrElse(COLOR, DEFAULT_COLOR);
+		return COLOR.getOrDefault(fox, DEFAULT_COLOR);
 	}
 
 	public static boolean isGlowing(Fox fox) {
-		return fox.getAttachedOrElse(GLOW, false);
+		return GLOW.getOrDefault(fox, false);
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
@@ -82,7 +78,7 @@ public final class FoxCollar {
 		}
 
 		if (!fox.level().isClientSide()) {
-			fox.setAttached(COLOR, color);
+			COLOR.set(fox, color);
 			stack.consume(1, player);
 			fox.level().playSound(null, fox, SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0F, 1.0F);
 			if (player instanceof ServerPlayer serverPlayer) {
@@ -120,9 +116,9 @@ public final class FoxCollar {
 
 		if (!fox.level().isClientSide()) {
 			if (glowing) {
-				fox.setAttached(GLOW, true);
+				GLOW.set(fox, true);
 			} else {
-				fox.removeAttached(GLOW);
+				GLOW.remove(fox);
 			}
 			stack.consume(1, player);
 			fox.level().playSound(null, fox, sound, SoundSource.PLAYERS, 1.0F, 1.0F);

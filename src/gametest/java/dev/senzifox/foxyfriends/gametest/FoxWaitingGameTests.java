@@ -18,14 +18,14 @@ public class FoxWaitingGameTests {
 	@GameTest
 	public void lastOwnerVisitSurvivesSaveAndLoad(GameTestHelper helper) {
 		Fox fox = helper.spawn(EntityTypes.FOX, FOX_POS);
-		fox.setAttached(FoxWaiting.LAST_OWNER_VISIT, LAST_VISIT);
+		FoxWaiting.LAST_OWNER_VISIT.set(fox, LAST_VISIT);
 
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
 		fox.saveWithoutId(output);
 		Fox loaded = EntityTypes.FOX.create(helper.getLevel(), EntitySpawnReason.LOAD);
 		loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), output.buildResult()));
 
-		Long restored = loaded.getAttached(FoxWaiting.LAST_OWNER_VISIT);
+		Long restored = FoxWaiting.LAST_OWNER_VISIT.get(loaded);
 		helper.assertTrue(restored != null && restored == LAST_VISIT, "loaded fox should remember when its owner last visited");
 		helper.succeed();
 	}

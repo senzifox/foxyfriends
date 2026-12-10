@@ -6,10 +6,9 @@ import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
 import dev.senzifox.foxyfriends.mode.FoxModes;
+import dev.senzifox.foxyfriends.platform.FoxAttachment;
+import dev.senzifox.foxyfriends.platform.FoxAttachments;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,11 +39,10 @@ import org.jspecify.annotations.Nullable;
 
 public final class FoxWounds {
 	public static final TagKey<Item> REVIVE_FOOD = TagKey.create(Registries.ITEM, FoxyFriends.id("fox_revive_food"));
-	public static final AttachmentType<Boolean> WOUNDED = AttachmentRegistry.create(
-		FoxyFriends.id("wounded"),
-		builder -> builder
-			.persistent(Codec.BOOL)
-			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())
+	public static final FoxAttachment<Boolean> WOUNDED = FoxAttachments.synced(
+		"wounded",
+		Codec.BOOL,
+		ByteBufCodecs.BOOL
 	);
 	private static final float WOUNDED_HEALTH = 1.0F;
 	private static final int WHIMPER_INTERVAL_TICKS = 60;
@@ -57,7 +55,7 @@ public final class FoxWounds {
 	}
 
 	public static boolean isWounded(Fox fox) {
-		return fox.hasAttached(WOUNDED);
+		return WOUNDED.isAttachedTo(fox);
 	}
 
 	public static boolean isProtectedFrom(Fox fox, DamageSource source) {
@@ -74,7 +72,7 @@ public final class FoxWounds {
 	}
 
 	private static void wound(Fox fox) {
-		fox.setAttached(WOUNDED, true);
+		WOUNDED.set(fox, true);
 		fox.setHealth(WOUNDED_HEALTH);
 		fox.setTarget(null);
 		fox.setLastHurtByMob(null);
@@ -120,7 +118,7 @@ public final class FoxWounds {
 	}
 
 	private static void revive(Fox fox, ItemStack eaten) {
-		fox.removeAttached(WOUNDED);
+		WOUNDED.remove(fox);
 		((FoxAccessor) fox).foxyfriends$setSleeping(false);
 		FoodProperties food = eaten.get(DataComponents.FOOD);
 		fox.setHealth(Math.min(fox.getMaxHealth(), WOUNDED_HEALTH + (food != null ? food.nutrition() : 0)));

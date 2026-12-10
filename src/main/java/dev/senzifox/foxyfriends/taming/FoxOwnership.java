@@ -1,12 +1,10 @@
 package dev.senzifox.foxyfriends.taming;
 
-import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.care.FoxCare;
 import dev.senzifox.foxyfriends.collar.FoxCollar;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import dev.senzifox.foxyfriends.platform.FoxAttachment;
+import dev.senzifox.foxyfriends.platform.FoxAttachments;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,11 +16,10 @@ import net.minecraft.world.level.gamerules.GameRules;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxOwnership {
-	public static final AttachmentType<EntityReference<LivingEntity>> OWNER = AttachmentRegistry.create(
-		FoxyFriends.id("owner"),
-		builder -> builder
-			.persistent(EntityReference.<LivingEntity>codec())
-			.syncWith(EntityReference.<LivingEntity>streamCodec(), AttachmentSyncPredicate.all())
+	public static final FoxAttachment<EntityReference<LivingEntity>> OWNER = FoxAttachments.synced(
+		"owner",
+		EntityReference.<LivingEntity>codec(),
+		EntityReference.<LivingEntity>streamCodec()
 	);
 
 	private FoxOwnership() {
@@ -49,7 +46,7 @@ public final class FoxOwnership {
 	}
 
 	public static @Nullable EntityReference<LivingEntity> getOwnerReference(Fox fox) {
-		return fox.getAttached(OWNER);
+		return OWNER.get(fox);
 	}
 
 	public static @Nullable LivingEntity getOwner(Fox fox) {
@@ -67,7 +64,7 @@ public final class FoxOwnership {
 	}
 
 	public static boolean isTame(Fox fox) {
-		return fox.hasAttached(OWNER);
+		return OWNER.isAttachedTo(fox);
 	}
 
 	public static boolean isOwnedBy(Fox fox, LivingEntity entity) {
@@ -76,7 +73,7 @@ public final class FoxOwnership {
 	}
 
 	public static void tame(Fox fox, Player owner) {
-		fox.setAttached(OWNER, EntityReference.of(owner));
+		OWNER.set(fox, EntityReference.of(owner));
 		FoxAccessor trust = (FoxAccessor) fox;
 		if (!trust.foxyfriends$trusts(owner)) {
 			trust.foxyfriends$addTrustedEntity(owner);

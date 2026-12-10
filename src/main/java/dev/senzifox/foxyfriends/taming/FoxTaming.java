@@ -5,12 +5,12 @@ import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
+import dev.senzifox.foxyfriends.platform.FoxAttachment;
+import dev.senzifox.foxyfriends.platform.FoxAttachments;
 import dev.senzifox.foxyfriends.stats.FoxStats;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -29,9 +29,9 @@ import org.jspecify.annotations.Nullable;
 
 public final class FoxTaming {
 	public static final TagKey<Item> TAMING_FOOD = TagKey.create(Registries.ITEM, FoxyFriends.id("fox_taming_food"));
-	private static final AttachmentType<Map<UUID, Integer>> FAILED_FEEDINGS = AttachmentRegistry.create(
-		FoxyFriends.id("failed_feedings"),
-		builder -> builder.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT))
+	private static final FoxAttachment<Map<UUID, Integer>> FAILED_FEEDINGS = FoxAttachments.saved(
+		"failed_feedings",
+		Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.INT)
 	);
 
 	private FoxTaming() {
@@ -52,7 +52,7 @@ public final class FoxTaming {
 			boolean tamed = trusted || fox.getRandom().nextFloat() < FoxConfig.get().wildTameChance();
 			int feedings = failedFeedings(fox, player) + 1;
 			if (tamed) {
-				fox.removeAttached(FAILED_FEEDINGS);
+				FAILED_FEEDINGS.remove(fox);
 				FoxOwnership.tame(fox, player);
 				fox.getNavigation().stop();
 				fox.setTarget(null);
@@ -84,13 +84,13 @@ public final class FoxTaming {
 	}
 
 	private static int failedFeedings(Fox fox, Player player) {
-		Map<UUID, Integer> failed = fox.getAttached(FAILED_FEEDINGS);
+		Map<UUID, Integer> failed = FAILED_FEEDINGS.get(fox);
 		return failed == null ? 0 : failed.getOrDefault(player.getUUID(), 0);
 	}
 
 	private static void recordFailedFeeding(Fox fox, Player player) {
-		Map<UUID, Integer> failed = new HashMap<>(fox.getAttachedOrElse(FAILED_FEEDINGS, Map.of()));
+		Map<UUID, Integer> failed = new HashMap<>(FAILED_FEEDINGS.getOrDefault(fox, Map.of()));
 		failed.merge(player.getUUID(), 1, Integer::sum);
-		fox.setAttached(FAILED_FEEDINGS, Map.copyOf(failed));
+		FAILED_FEEDINGS.set(fox, Map.copyOf(failed));
 	}
 }
