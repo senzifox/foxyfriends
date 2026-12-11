@@ -2,9 +2,6 @@ package dev.senzifox.foxyfriends.advancement;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.platform.LoaderPlatform;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.advancements.triggers.PlayerTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,11 +55,9 @@ public final class FoxAdvancements {
 		registerTrigger("raid_won_with_fox", RAID_WON_WITH_FOX);
 		registerTrigger("fox_equipment_changed", FOX_EQUIPMENT_CHANGED);
 		registerTrigger("revived_fox", REVIVED_FOX);
-		ResourceLoader.registerBuiltinPack(
+		LoaderPlatform.INSTANCE.addBuiltinDataPack(
 			FoxyFriends.id("advancement_tab"),
-			FabricLoader.getInstance().getModContainer(FoxyFriends.MOD_ID).orElseThrow(),
-			Component.translatableWithFallback("pack.foxyfriends.advancement_tab", "FoxyFriends: Advancement Tab"),
-			PackActivationType.DEFAULT_ENABLED
+			Component.translatableWithFallback("pack.foxyfriends.advancement_tab", "FoxyFriends: Advancement Tab")
 		);
 	}
 

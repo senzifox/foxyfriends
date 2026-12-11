@@ -1,19 +1,63 @@
 package dev.senzifox.foxyfriends.platform.fabric;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.serialization.Codec;
+import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.platform.FoxAttachment;
 import dev.senzifox.foxyfriends.platform.LoaderPlatform;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
 
 public final class FabricLoaderPlatform implements LoaderPlatform {
+	@Override
+	public String modVersion() {
+		return modContainer().getMetadata().getVersion().getFriendlyString();
+	}
+
+	@Override
+	public Path configDirectory() {
+		return FabricLoader.getInstance().getConfigDir();
+	}
+
 	@Override
 	public <T, V extends T> Supplier<V> register(Registry<T> registry, Identifier id, Supplier<V> factory) {
 		V value = Registry.register(registry, id, factory.get());
@@ -36,5 +80,67 @@ public final class FabricLoaderPlatform implements LoaderPlatform {
 			}
 		});
 		return new FabricFoxAttachment<>(type);
+	}
+
+	@Override
+	public void onServerStarting(Runnable listener) {
+		ServerLifecycleEvents.SERVER_STARTING.register(server -> listener.run());
+	}
+
+	@Override
+	public void onRegisterCommands(Consumer<CommandDispatcher<CommandSourceStack>> listener) {
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> listener.accept(dispatcher));
+	}
+
+	@Override
+	public void onEntityLoaded(Consumer<Entity> listener) {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> listener.accept(entity));
+	}
+
+	@Override
+	public void onEntityChangedLevel(BiConsumer<Entity, ServerLevel> listener) {
+		ServerEntityLevelChangeEvents.AFTER_ENTITY_CHANGE_LEVEL.register((original, copy, origin, destination) -> listener.accept(copy, destination));
+	}
+
+	@Override
+	public void onLivingDeath(BiConsumer<LivingEntity, DamageSource> listener) {
+		ServerLivingEntityEvents.AFTER_DEATH.register(listener::accept);
+	}
+
+	@Override
+	public void onPlayerInteractWithEntity(EntityInteractionListener listener) {
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) -> listener.interact(player, entity, hand));
+	}
+
+	@Override
+	public void onLootGenerated(LootListener listener) {
+		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> table.unwrapKey()
+			.ifPresent(key -> listener.modify(key.identifier(), context, drops)));
+	}
+
+	@Override
+	public void addToCreativeTab(ResourceKey<CreativeModeTab> tab, Item anchor, List<Supplier<Item>> items) {
+		CreativeModeTabEvents.modifyOutputEvent(tab).register(output -> output.insertAfter(
+			anchor,
+			items.stream().map(Supplier::get).toArray(ItemLike[]::new)
+		));
+	}
+
+	@Override
+	public void addBuiltinDataPack(Identifier id, Component title) {
+		ResourceLoader.registerBuiltinPack(id, modContainer(), title, PackActivationType.DEFAULT_ENABLED);
+	}
+
+	@Override
+	public void addSpawns(Identifier id, Predicate<Holder<Biome>> biomes, EntityType<?> type, int weight, int minGroup, int maxGroup) {
+		BiomeModifications.create(id).add(
+			ModificationPhase.ADDITIONS,
+			context -> biomes.test(context.getBiomeHolder()),
+			context -> context.getMobSpawnSettings().addSpawn(type, weight, minGroup, maxGroup)
+		);
+	}
+
+	private static ModContainer modContainer() {
+		return FabricLoader.getInstance().getModContainer(FoxyFriends.MOD_ID).orElseThrow();
 	}
 }

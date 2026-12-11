@@ -1,9 +1,9 @@
 package dev.senzifox.foxyfriends.defense;
 
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.stats.FoxStats;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityReference;
@@ -16,7 +16,7 @@ public final class FoxKills {
 	}
 
 	public static void init() {
-		ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> {
+		LoaderPlatform.INSTANCE.onLivingDeath((victim, source) -> {
 			if (source.getEntity() instanceof Fox fox && fox.level() instanceof ServerLevel level) {
 				onFoxKilled(fox, victim, level);
 			}

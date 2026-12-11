@@ -4,9 +4,9 @@ import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.config.FoxyFriendsConfig;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import dev.senzifox.foxyfriends.wounded.FoxWounds;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -37,7 +37,7 @@ public final class FoxCare {
 	}
 
 	public static void init() {
-		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> refreshTamedStats(entity));
+		LoaderPlatform.INSTANCE.onEntityLoaded(FoxCare::refreshTamedStats);
 	}
 
 	public static void refreshTamedStats(Entity entity) {

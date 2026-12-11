@@ -7,12 +7,10 @@ import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
-import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -32,9 +30,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAsset;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxArmor {
@@ -64,8 +60,8 @@ public final class FoxArmor {
 	}
 
 	public static void init() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.WOLF_ARMOR, ITEMS.stream().map(Supplier::get).toArray(ItemLike[]::new)));
-		LootTableEvents.MODIFY_DROPS.register(FoxArmor::shareHorseArmorInChests);
+		LoaderPlatform.INSTANCE.addToCreativeTab(CreativeModeTabs.COMBAT, Items.WOLF_ARMOR, ITEMS);
+		LoaderPlatform.INSTANCE.onLootGenerated(FoxArmor::shareHorseArmorInChests);
 		LoaderPlatform.INSTANCE.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, FoxyFriends.id("heal"), () -> HealEffect.CODEC);
 	}
 
@@ -101,8 +97,8 @@ public final class FoxArmor {
 		return ITEMS.stream().anyMatch(item -> stack.is(item.get()));
 	}
 
-	private static void shareHorseArmorInChests(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
-		if (!isChest(table)) {
+	private static void shareHorseArmorInChests(Identifier tableId, LootContext context, List<ItemStack> drops) {
+		if (!tableId.getPath().startsWith("chests/")) {
 			return;
 		}
 
@@ -110,12 +106,6 @@ public final class FoxArmor {
 			Supplier<Item> foxArmor = HORSE_ARMOR_IN_CHESTS.get(stack.getItem());
 			return foxArmor != null && context.getRandom().nextFloat() < CHEST_LOOT_SHARE ? stack.transmuteCopy(foxArmor.get()) : stack;
 		});
-	}
-
-	private static boolean isChest(Holder<LootTable> table) {
-		return table.unwrapKey()
-			.map(key -> key.identifier().getPath().startsWith("chests/"))
-			.orElse(false);
 	}
 
 	private static Supplier<Item> register(String name, ArmorMaterial material, Item.Properties properties) {

@@ -4,8 +4,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.serialization.DataResult;
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.care.FoxCare;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -20,8 +19,8 @@ public final class FoxConfig {
 
 	public static void init() {
 		FILE.loadOrLog();
-		ServerLifecycleEvents.SERVER_STARTING.register(server -> FILE.loadOrLog());
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
+		LoaderPlatform.INSTANCE.onServerStarting(FILE::loadOrLog);
+		LoaderPlatform.INSTANCE.onRegisterCommands(dispatcher -> dispatcher.register(
 			Commands.literal(FoxyFriends.MOD_ID)
 				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 				.then(Commands.literal("reload").executes(FoxConfig::reload))

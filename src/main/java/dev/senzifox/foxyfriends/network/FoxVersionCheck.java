@@ -1,10 +1,10 @@
 package dev.senzifox.foxyfriends.network;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -12,12 +12,7 @@ import org.jspecify.annotations.Nullable;
 
 public final class FoxVersionCheck {
 	public static final Identifier CHANNEL = FoxyFriends.id("version");
-	public static final String VERSION = FabricLoader.getInstance()
-		.getModContainer(FoxyFriends.MOD_ID)
-		.orElseThrow()
-		.getMetadata()
-		.getVersion()
-		.getFriendlyString();
+	public static final String VERSION = LoaderPlatform.INSTANCE.modVersion();
 
 	private FoxVersionCheck() {
 	}

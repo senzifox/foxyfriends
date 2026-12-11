@@ -2,12 +2,8 @@ package dev.senzifox.foxyfriends.species;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.config.FoxConfig;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import java.util.function.Predicate;
-import net.fabricmc.fabric.api.biome.v1.BiomeModificationContext;
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BiomeTags;
@@ -36,13 +32,10 @@ public final class FoxSpeciesSpawns {
 	}
 
 	public static void init() {
-		BiomeModifications.create(FoxyFriends.id("corsac_foxes"))
-			.add(ModificationPhase.ADDITIONS, whenEnabled(BiomeSelectors.includeByKey(Biomes.DESERT)), context -> addFoxes(context, DESERT_WEIGHT))
-			.add(ModificationPhase.ADDITIONS, whenEnabled(BiomeSelectors.tag(BiomeTags.IS_SAVANNA)), context -> addFoxes(context, SAVANNA_WEIGHT));
-		BiomeModifications.create(FoxyFriends.id("cherry_foxes"))
-			.add(ModificationPhase.ADDITIONS, whenEnabled(BiomeSelectors.includeByKey(Biomes.CHERRY_GROVE)), context -> addFoxes(context, CHERRY_GROVE_WEIGHT));
-		BiomeModifications.create(FoxyFriends.id("bengal_foxes"))
-			.add(ModificationPhase.ADDITIONS, whenEnabled(BiomeSelectors.includeByKey(Biomes.SPARSE_JUNGLE)), context -> addFoxes(context, SPARSE_JUNGLE_WEIGHT));
+		addFoxes("corsac_foxes", biome -> biome.is(Biomes.DESERT), DESERT_WEIGHT);
+		addFoxes("corsac_savanna_foxes", biome -> biome.is(BiomeTags.IS_SAVANNA), SAVANNA_WEIGHT);
+		addFoxes("cherry_foxes", biome -> biome.is(Biomes.CHERRY_GROVE), CHERRY_GROVE_WEIGHT);
+		addFoxes("bengal_foxes", biome -> biome.is(Biomes.SPARSE_JUNGLE), SPARSE_JUNGLE_WEIGHT);
 	}
 
 	public static void pickByBiome(Fox fox, Holder<Biome> biome) {
@@ -67,11 +60,14 @@ public final class FoxSpeciesSpawns {
 		return TagKey.create(Registries.BIOME, FoxyFriends.id(name));
 	}
 
-	private static Predicate<BiomeSelectionContext> whenEnabled(Predicate<BiomeSelectionContext> selector) {
-		return context -> FoxConfig.get().newSpecies() && selector.test(context);
-	}
-
-	private static void addFoxes(BiomeModificationContext context, int weight) {
-		context.getMobSpawnSettings().addSpawn(EntityTypes.FOX, weight, MIN_GROUP, MAX_GROUP);
+	private static void addFoxes(String name, Predicate<Holder<Biome>> biomes, int weight) {
+		LoaderPlatform.INSTANCE.addSpawns(
+			FoxyFriends.id(name),
+			biome -> FoxConfig.get().newSpecies() && biomes.test(biome),
+			EntityTypes.FOX,
+			weight,
+			MIN_GROUP,
+			MAX_GROUP
+		);
 	}
 }

@@ -2,8 +2,8 @@ package dev.senzifox.foxyfriends.mode;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +20,7 @@ public final class FoxHunting {
 	}
 
 	public static void init() {
-		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+		LoaderPlatform.INSTANCE.onLivingDeath((entity, source) -> {
 			if (source.getEntity() instanceof Fox fox && entity.is(PREY) && entity.level() instanceof ServerLevel level) {
 				rewardOwner(fox, level);
 			}

@@ -4,10 +4,10 @@ import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
 import dev.senzifox.foxyfriends.platform.FoxAttachment;
 import dev.senzifox.foxyfriends.platform.FoxAttachments;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.stats.FoxStats;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -36,7 +36,7 @@ public final class FoxPatting {
 
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(FoxPatPayload.TYPE, FoxPatPayload.STREAM_CODEC);
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hitResult) ->
+		LoaderPlatform.INSTANCE.onPlayerInteractWithEntity((player, entity, hand) ->
 			entity instanceof Player patted && isFoxAtHeart(patted) && isPatGesture(player, hand) ? pat(player, patted) : InteractionResult.PASS);
 	}
 

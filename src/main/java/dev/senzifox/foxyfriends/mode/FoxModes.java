@@ -5,9 +5,9 @@ import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
 import dev.senzifox.foxyfriends.platform.FoxAttachment;
 import dev.senzifox.foxyfriends.platform.FoxAttachments;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import dev.senzifox.foxyfriends.wounded.FoxWounds;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -29,7 +29,7 @@ public final class FoxModes {
 	}
 
 	public static void init() {
-		ServerEntityLevelChangeEvents.AFTER_ENTITY_CHANGE_LEVEL.register((original, copy, origin, destination) -> {
+		LoaderPlatform.INSTANCE.onEntityChangedLevel((copy, destination) -> {
 			if (copy instanceof Fox fox && isInMode(fox, FoxMode.WANDER)) {
 				fox.setHomeTo(fox.blockPosition(), WANDER_RADIUS);
 			}

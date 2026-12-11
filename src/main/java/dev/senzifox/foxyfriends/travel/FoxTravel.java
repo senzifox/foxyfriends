@@ -1,9 +1,9 @@
 package dev.senzifox.foxyfriends.travel;
 
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -16,7 +16,7 @@ public final class FoxTravel {
 	}
 
 	public static void init() {
-		ServerEntityLevelChangeEvents.AFTER_ENTITY_CHANGE_LEVEL.register((originalEntity, newEntity, origin, destination) -> {
+		LoaderPlatform.INSTANCE.onEntityChangedLevel((newEntity, destination) -> {
 			if (newEntity instanceof Fox fox) {
 				onFoxChangedLevel(fox, destination);
 			}

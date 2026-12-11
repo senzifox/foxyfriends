@@ -8,11 +8,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
-import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
 public final class ConfigFile<T> {
@@ -24,7 +24,7 @@ public final class ConfigFile<T> {
 	private volatile T current;
 
 	public ConfigFile(String fileName, Codec<T> codec, T fallback) {
-		this.path = FabricLoader.getInstance().getConfigDir().resolve(fileName);
+		this.path = LoaderPlatform.INSTANCE.configDirectory().resolve(fileName);
 		this.codec = codec;
 		this.current = fallback;
 	}
