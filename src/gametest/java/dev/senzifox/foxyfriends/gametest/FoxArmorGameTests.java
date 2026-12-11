@@ -40,7 +40,7 @@ public class FoxArmorGameTests {
 	public void strangerCannotPutArmorOnFox(GameTestHelper helper) {
 		Fox fox = spawnTame(helper, helper.makeMockPlayer(GameType.SURVIVAL));
 
-		ItemStack armor = use(fox, helper.makeMockPlayer(GameType.SURVIVAL), FoxArmor.IRON_FOX_ARMOR);
+		ItemStack armor = use(fox, helper.makeMockPlayer(GameType.SURVIVAL), FoxArmor.IRON_FOX_ARMOR.get());
 
 		assertBare(helper, fox);
 		helper.assertValueEqual(armor.getCount(), 1, "armor count");
@@ -51,11 +51,11 @@ public class FoxArmorGameTests {
 	public void dressedFoxKeepsItsArmor(GameTestHelper helper) {
 		Player owner = helper.makeMockPlayer(GameType.SURVIVAL);
 		Fox fox = spawnTame(helper, owner);
-		use(fox, owner, FoxArmor.IRON_FOX_ARMOR);
+		use(fox, owner, FoxArmor.IRON_FOX_ARMOR.get());
 
-		ItemStack armor = use(fox, owner, FoxArmor.DIAMOND_FOX_ARMOR);
+		ItemStack armor = use(fox, owner, FoxArmor.DIAMOND_FOX_ARMOR.get());
 
-		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.IRON_FOX_ARMOR), "fox should keep iron armor");
+		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.IRON_FOX_ARMOR.get()), "fox should keep iron armor");
 		helper.assertValueEqual(armor.getCount(), 1, "armor count");
 		helper.succeed();
 	}
@@ -64,11 +64,11 @@ public class FoxArmorGameTests {
 	public void strangerCannotShearArmorOff(GameTestHelper helper) {
 		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
 		Fox fox = spawnTame(helper, owner);
-		use(fox, owner, FoxArmor.GOLDEN_FOX_ARMOR);
+		use(fox, owner, FoxArmor.GOLDEN_FOX_ARMOR.get());
 
 		use(fox, helper.makeMockServerPlayer(GameType.SURVIVAL), Items.SHEARS);
 
-		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.GOLDEN_FOX_ARMOR), "fox should keep golden armor");
+		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.GOLDEN_FOX_ARMOR.get()), "fox should keep golden armor");
 		helper.succeed();
 	}
 
@@ -76,7 +76,7 @@ public class FoxArmorGameTests {
 	public void ownerShearsArmorOff(GameTestHelper helper) {
 		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
 		Fox fox = spawnTame(helper, owner);
-		use(fox, owner, FoxArmor.GOLDEN_FOX_ARMOR);
+		use(fox, owner, FoxArmor.GOLDEN_FOX_ARMOR.get());
 
 		use(fox, owner, Items.SHEARS);
 
@@ -84,7 +84,7 @@ public class FoxArmorGameTests {
 		List<ItemEntity> drops = helper.getLevel().getEntitiesOfClass(
 			ItemEntity.class,
 			fox.getBoundingBox().inflate(2.0),
-			drop -> drop.getItem().is(FoxArmor.GOLDEN_FOX_ARMOR)
+			drop -> drop.getItem().is(FoxArmor.GOLDEN_FOX_ARMOR.get())
 		);
 		helper.assertValueEqual(drops.size(), 1, "dropped golden armor");
 		helper.succeed();
@@ -94,14 +94,14 @@ public class FoxArmorGameTests {
 	public void armorSurvivesReload(GameTestHelper helper) {
 		Player owner = helper.makeMockPlayer(GameType.SURVIVAL);
 		Fox fox = spawnTame(helper, owner);
-		use(fox, owner, FoxArmor.NETHERITE_FOX_ARMOR);
+		use(fox, owner, FoxArmor.NETHERITE_FOX_ARMOR.get());
 
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
 		fox.saveWithoutId(output);
 		Fox loaded = EntityTypes.FOX.create(helper.getLevel(), EntitySpawnReason.LOAD);
 		loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), output.buildResult()));
 
-		helper.assertTrue(loaded.getBodyArmorItem().is(FoxArmor.NETHERITE_FOX_ARMOR), "armor after reload");
+		helper.assertTrue(loaded.getBodyArmorItem().is(FoxArmor.NETHERITE_FOX_ARMOR.get()), "armor after reload");
 		helper.assertTrue(loaded.getDropChances().isPreserved(EquipmentSlot.BODY), "armor should still drop on death");
 		helper.succeed();
 	}
@@ -111,11 +111,11 @@ public class FoxArmorGameTests {
 		Fox fox = spawnTame(helper, helper.makeMockPlayer(GameType.SURVIVAL));
 		fox.setNoAi(true);
 
-		DispenserBlockEntity dispenser = dispense(helper, FOX_POS, FoxArmor.IRON_FOX_ARMOR);
+		DispenserBlockEntity dispenser = dispense(helper, FOX_POS, FoxArmor.IRON_FOX_ARMOR.get());
 
 		helper.runAfterDelay(DISPENSE_TICKS, () -> {
 			helper.assertTrue(dispenser.isEmpty(), "dispenser should fire");
-			helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.IRON_FOX_ARMOR), "fox should wear iron armor");
+			helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.IRON_FOX_ARMOR.get()), "fox should wear iron armor");
 			helper.succeed();
 		});
 	}
@@ -129,8 +129,8 @@ public class FoxArmorGameTests {
 		baby.setNoAi(true);
 		FoxOwnership.tame(baby, helper.makeMockPlayer(GameType.SURVIVAL));
 
-		DispenserBlockEntity wildDispenser = dispense(helper, FOX_POS, FoxArmor.IRON_FOX_ARMOR);
-		DispenserBlockEntity babyDispenser = dispense(helper, BABY_POS, FoxArmor.IRON_FOX_ARMOR);
+		DispenserBlockEntity wildDispenser = dispense(helper, FOX_POS, FoxArmor.IRON_FOX_ARMOR.get());
+		DispenserBlockEntity babyDispenser = dispense(helper, BABY_POS, FoxArmor.IRON_FOX_ARMOR.get());
 
 		helper.runAfterDelay(DISPENSE_TICKS, () -> {
 			helper.assertTrue(wildDispenser.isEmpty() && babyDispenser.isEmpty(), "dispensers should fire");
@@ -164,7 +164,7 @@ public class FoxArmorGameTests {
 	}
 
 	private static ItemStack wearDamagedMendingArmor(GameTestHelper helper, Fox fox) {
-		ItemStack armor = new ItemStack(FoxArmor.IRON_FOX_ARMOR);
+		ItemStack armor = new ItemStack(FoxArmor.IRON_FOX_ARMOR.get());
 		armor.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING), 1);
 		armor.setDamageValue(DAMAGE);
 		fox.setItemSlot(EquipmentSlot.BODY, armor);

@@ -41,7 +41,7 @@ public class FoxArmorLayer extends RenderLayer<FoxRenderState, FoxModel> {
 		}
 
 		Identifier asset = equippable.assetId().get().identifier();
-		if (armor.is(FoxArmor.LEATHER_FOX_ARMOR)) {
+		if (armor.is(FoxArmor.LEATHER_FOX_ARMOR.get())) {
 			int color = DyedItemColor.getOrDefault(armor, DyedItemColor.LEATHER_COLOR);
 			submitLayer(poseStack, submitNodeCollector, lightCoords, state, baseType(armor, texture(asset, "")), color, BASE_ORDER);
 			submitLayer(poseStack, submitNodeCollector, lightCoords, state, RenderTypes.entityCutout(texture(asset, OVERLAY_SUFFIX)), UNDYED_COLOR, OVERLAY_ORDER);

@@ -17,7 +17,7 @@ public final class FoxInventoryClient {
 	}
 
 	public static void init() {
-		MenuScreens.register(FoxInventory.MENU, FoxInventoryScreen::new);
+		MenuScreens.register(FoxInventory.MENU.get(), FoxInventoryScreen::new);
 		ClientTickEvents.START_CLIENT_TICK.register(FoxInventoryClient::tick);
 	}
 

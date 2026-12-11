@@ -1,12 +1,13 @@
 package dev.senzifox.foxyfriends.inventory;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
 import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,10 +21,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 public final class FoxInventory {
-	public static final MenuType<FoxMenu> MENU = Registry.register(
+	public static final Supplier<MenuType<FoxMenu>> MENU = LoaderPlatform.INSTANCE.register(
 		BuiltInRegistries.MENU,
 		FoxyFriends.id("fox"),
-		new ExtendedMenuType<>(FoxInventory::createClientMenu, ByteBufCodecs.VAR_INT)
+		() -> new ExtendedMenuType<>(FoxInventory::createClientMenu, ByteBufCodecs.VAR_INT)
 	);
 	private static final double REACH_TOLERANCE = 3.0;
 

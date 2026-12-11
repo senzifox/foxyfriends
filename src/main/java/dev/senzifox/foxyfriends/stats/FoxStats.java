@@ -1,7 +1,7 @@
 package dev.senzifox.foxyfriends.stats;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
-import net.minecraft.core.Registry;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatFormatter;
@@ -28,7 +28,7 @@ public final class FoxStats {
 	}
 
 	private static void register(Identifier stat) {
-		Registry.register(BuiltInRegistries.CUSTOM_STAT, stat, stat);
-		Stats.CUSTOM.get(stat, StatFormatter.DEFAULT);
+		LoaderPlatform.INSTANCE.register(BuiltInRegistries.CUSTOM_STAT, stat, () -> stat);
+		LoaderPlatform.INSTANCE.runAfterRegistration(() -> Stats.CUSTOM.get(stat, StatFormatter.DEFAULT));
 	}
 }

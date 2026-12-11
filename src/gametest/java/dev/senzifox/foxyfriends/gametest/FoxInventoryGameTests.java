@@ -63,7 +63,7 @@ public class FoxInventoryGameTests {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
 
-		ItemStack left = use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		ItemStack left = use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 
 		helper.assertTrue(hasSaddlebags(fox), "owner should hang saddlebags");
 		helper.assertTrue(left.isEmpty(), "saddlebags should leave the hand");
@@ -74,7 +74,7 @@ public class FoxInventoryGameTests {
 	public void strangerCannotHangSaddlebags(GameTestHelper helper) {
 		Fox fox = spawnTamed(helper, player(helper));
 
-		ItemStack left = use(fox, player(helper), FoxSaddlebags.FOX_SADDLEBAGS);
+		ItemStack left = use(fox, player(helper), FoxSaddlebags.FOX_SADDLEBAGS.get());
 
 		helper.assertFalse(hasSaddlebags(fox), "stranger should not hang saddlebags");
 		helper.assertValueEqual(left.getCount(), 1, "saddlebags count");
@@ -85,7 +85,7 @@ public class FoxInventoryGameTests {
 	public void saddlebagsItemsSurviveReload(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		storageSlot(owner, fox, 4).setByPlayer(new ItemStack(Items.DIAMOND, 7));
 
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
@@ -103,7 +103,7 @@ public class FoxInventoryGameTests {
 	public void ownerShearsSaddlebagsWithItems(GameTestHelper helper) {
 		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		storageSlot(owner, fox, 0).setByPlayer(new ItemStack(Items.EMERALD, 3));
 
 		use(fox, owner, Items.SHEARS);
@@ -117,7 +117,7 @@ public class FoxInventoryGameTests {
 	public void strangerCannotShearSaddlebags(GameTestHelper helper) {
 		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 
 		use(fox, helper.makeMockServerPlayer(GameType.SURVIVAL), Items.SHEARS);
 
@@ -129,7 +129,7 @@ public class FoxInventoryGameTests {
 	public void saddlebagsDropWithItemsOnDeath(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		storageSlot(owner, fox, 0).setByPlayer(new ItemStack(Items.EMERALD, 3));
 
 		fox.kill(helper.getLevel());
@@ -140,7 +140,7 @@ public class FoxInventoryGameTests {
 
 	@GameTest
 	public void burnedSaddlebagsSpillTheirItems(GameTestHelper helper) {
-		ItemStack bag = new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS);
+		ItemStack bag = new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS.get());
 		bag.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.EMERALD, 3))));
 		Vec3 pos = helper.absoluteVec(Vec3.atBottomCenterOf(FOX_POS));
 		ItemEntity dropped = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, bag, 0.0, 0.0, 0.0);
@@ -161,7 +161,7 @@ public class FoxInventoryGameTests {
 	public void equipmentUpdateHidesSaddlebagsContentsButFoxKeepsThem(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		storageSlot(owner, fox, 0).setByPlayer(new ItemStack(Items.EMERALD, 3));
 
 		ClientboundSetEquipmentPacket packet = new ClientboundSetEquipmentPacket(fox.getId(), List.of(Pair.of(FoxSaddlebags.SLOT, saddlebags(fox))));
@@ -177,13 +177,13 @@ public class FoxInventoryGameTests {
 	public void saddlebagsNeverNestInsideEachOther(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		Slot slot = storageSlot(owner, fox, 0);
 
 		helper.assertTrue(slot.mayPlace(new ItemStack(Items.SHULKER_BOX)), "shulker box in storage");
 		helper.assertTrue(slot.mayPlace(new ItemStack(Items.BUNDLE)), "bundle in storage");
-		helper.assertFalse(slot.mayPlace(new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS)), "saddlebags in storage");
-		helper.assertFalse(FoxSaddlebags.FOX_SADDLEBAGS.canFitInsideContainerItems(), "saddlebags in shulker boxes and bundles");
+		helper.assertFalse(slot.mayPlace(new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS.get())), "saddlebags in storage");
+		helper.assertFalse(FoxSaddlebags.FOX_SADDLEBAGS.get().canFitInsideContainerItems(), "saddlebags in shulker boxes and bundles");
 		helper.succeed();
 	}
 
@@ -191,7 +191,7 @@ public class FoxInventoryGameTests {
 	public void saddlebagsTakenOffInWindowKeepTheirItems(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		FoxMenu menu = menu(owner, fox);
 		menu.getSlot(FIRST_STORAGE_SLOT).setByPlayer(new ItemStack(Items.DIAMOND, 7));
 
@@ -208,7 +208,7 @@ public class FoxInventoryGameTests {
 	public void storageMergesAndGivesBackWithoutDuplicates(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		FoxMenu menu = menu(owner, fox);
 		menu.getSlot(FIRST_STORAGE_SLOT).setByPlayer(new ItemStack(Items.DIAMOND, 7));
 
@@ -227,7 +227,7 @@ public class FoxInventoryGameTests {
 	public void windowOfDeadFoxGivesNothing(GameTestHelper helper) {
 		Player owner = player(helper);
 		Fox fox = spawnTamed(helper, owner);
-		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS);
+		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		FoxMenu menu = menu(owner, fox);
 		menu.getSlot(FIRST_STORAGE_SLOT).setByPlayer(new ItemStack(Items.EMERALD, 3));
 
@@ -251,16 +251,16 @@ public class FoxInventoryGameTests {
 		shiftClickFromInventory(menu, owner, 0, new ItemStack(Items.STICK));
 		helper.assertTrue(mouth(fox).isEmpty(), "shift-click should never fill the mouth");
 
-		shiftClickFromInventory(menu, owner, 1, new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS));
+		shiftClickFromInventory(menu, owner, 1, new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS.get()));
 		helper.assertTrue(hasSaddlebags(fox), "saddlebags should go onto the fox");
 
-		shiftClickFromInventory(menu, owner, 2, new ItemStack(FoxArmor.IRON_FOX_ARMOR));
-		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.IRON_FOX_ARMOR), "armor should go onto the fox");
+		shiftClickFromInventory(menu, owner, 2, new ItemStack(FoxArmor.IRON_FOX_ARMOR.get()));
+		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.IRON_FOX_ARMOR.get()), "armor should go onto the fox");
 
 		shiftClickFromInventory(menu, owner, 3, new ItemStack(Items.COBBLESTONE, 16));
 		helper.assertTrue(menu.getSlot(FIRST_STORAGE_SLOT).getItem().is(Items.COBBLESTONE), "cobblestone should go into storage");
 
-		shiftClickFromInventory(menu, owner, 4, new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS));
+		shiftClickFromInventory(menu, owner, 4, new ItemStack(FoxSaddlebags.FOX_SADDLEBAGS.get()));
 		for (int i = 0; i < FoxSaddlebags.SLOTS; i++) {
 			helper.assertFalse(FoxSaddlebags.isSaddlebags(menu.getSlot(FIRST_STORAGE_SLOT + i).getItem()), "second saddlebags in storage");
 		}

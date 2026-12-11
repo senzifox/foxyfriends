@@ -2,9 +2,10 @@ package dev.senzifox.foxyfriends.inventory;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -31,13 +32,13 @@ import org.jspecify.annotations.Nullable;
 public final class FoxSaddlebags {
 	public static final int SLOTS = 5;
 	public static final EquipmentSlot SLOT = EquipmentSlot.SADDLE;
-	public static final Item FOX_SADDLEBAGS = register();
+	public static final Supplier<Item> FOX_SADDLEBAGS = register();
 
 	private FoxSaddlebags() {
 	}
 
 	public static void init() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.insertAfter(Items.SADDLE, FOX_SADDLEBAGS));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.insertAfter(Items.SADDLE, FOX_SADDLEBAGS.get()));
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
@@ -63,7 +64,7 @@ public final class FoxSaddlebags {
 	}
 
 	public static boolean isSaddlebags(ItemStack stack) {
-		return stack.is(FOX_SADDLEBAGS);
+		return stack.is(FOX_SADDLEBAGS.get());
 	}
 
 	public static boolean wears(Fox fox) {
@@ -84,9 +85,9 @@ public final class FoxSaddlebags {
 		return stack.getItem().canFitInsideContainerItems() || stack.is(ItemTags.SHULKER_BOXES);
 	}
 
-	private static Item register() {
+	private static Supplier<Item> register() {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, FoxyFriends.id("fox_saddlebags"));
-		Item.Properties properties = new Item.Properties()
+		return LoaderPlatform.INSTANCE.register(BuiltInRegistries.ITEM, key.identifier(), () -> new SaddlebagsItem(new Item.Properties()
 			.stacksTo(1)
 			.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
 			.component(
@@ -99,8 +100,7 @@ public final class FoxSaddlebags {
 					.setShearingSound(SoundEvents.SADDLE_UNEQUIP)
 					.build()
 			)
-			.setId(key);
-		return Registry.register(BuiltInRegistries.ITEM, key, new SaddlebagsItem(properties));
+			.setId(key)));
 	}
 
 	private static final class SaddlebagsItem extends Item {

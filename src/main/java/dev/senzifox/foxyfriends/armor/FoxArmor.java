@@ -2,13 +2,14 @@ package dev.senzifox.foxyfriends.armor;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
+import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -37,13 +38,13 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxArmor {
-	public static final Item LEATHER_FOX_ARMOR = register("leather_fox_armor", ArmorMaterials.LEATHER, new Item.Properties());
-	public static final Item COPPER_FOX_ARMOR = register("copper_fox_armor", ArmorMaterials.COPPER, new Item.Properties());
-	public static final Item IRON_FOX_ARMOR = register("iron_fox_armor", ArmorMaterials.IRON, new Item.Properties());
-	public static final Item GOLDEN_FOX_ARMOR = register("golden_fox_armor", ArmorMaterials.GOLD, new Item.Properties());
-	public static final Item DIAMOND_FOX_ARMOR = register("diamond_fox_armor", ArmorMaterials.DIAMOND, new Item.Properties());
-	public static final Item NETHERITE_FOX_ARMOR = register("netherite_fox_armor", ArmorMaterials.NETHERITE, new Item.Properties().fireResistant());
-	private static final List<Item> ITEMS = List.of(
+	public static final Supplier<Item> LEATHER_FOX_ARMOR = register("leather_fox_armor", ArmorMaterials.LEATHER, new Item.Properties());
+	public static final Supplier<Item> COPPER_FOX_ARMOR = register("copper_fox_armor", ArmorMaterials.COPPER, new Item.Properties());
+	public static final Supplier<Item> IRON_FOX_ARMOR = register("iron_fox_armor", ArmorMaterials.IRON, new Item.Properties());
+	public static final Supplier<Item> GOLDEN_FOX_ARMOR = register("golden_fox_armor", ArmorMaterials.GOLD, new Item.Properties());
+	public static final Supplier<Item> DIAMOND_FOX_ARMOR = register("diamond_fox_armor", ArmorMaterials.DIAMOND, new Item.Properties());
+	public static final Supplier<Item> NETHERITE_FOX_ARMOR = register("netherite_fox_armor", ArmorMaterials.NETHERITE, new Item.Properties().fireResistant());
+	private static final List<Supplier<Item>> ITEMS = List.of(
 		LEATHER_FOX_ARMOR,
 		COPPER_FOX_ARMOR,
 		IRON_FOX_ARMOR,
@@ -51,7 +52,7 @@ public final class FoxArmor {
 		DIAMOND_FOX_ARMOR,
 		NETHERITE_FOX_ARMOR
 	);
-	private static final Map<Item, Item> HORSE_ARMOR_IN_CHESTS = Map.of(
+	private static final Map<Item, Supplier<Item>> HORSE_ARMOR_IN_CHESTS = Map.of(
 		Items.COPPER_HORSE_ARMOR, COPPER_FOX_ARMOR,
 		Items.IRON_HORSE_ARMOR, IRON_FOX_ARMOR,
 		Items.GOLDEN_HORSE_ARMOR, GOLDEN_FOX_ARMOR,
@@ -63,9 +64,9 @@ public final class FoxArmor {
 	}
 
 	public static void init() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.WOLF_ARMOR, ITEMS.toArray(ItemLike[]::new)));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(output -> output.insertAfter(Items.WOLF_ARMOR, ITEMS.stream().map(Supplier::get).toArray(ItemLike[]::new)));
 		LootTableEvents.MODIFY_DROPS.register(FoxArmor::shareHorseArmorInChests);
-		Registry.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, FoxyFriends.id("heal"), HealEffect.CODEC);
+		LoaderPlatform.INSTANCE.register(BuiltInRegistries.ENCHANTMENT_ENTITY_EFFECT_TYPE, FoxyFriends.id("heal"), () -> HealEffect.CODEC);
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {
@@ -97,7 +98,7 @@ public final class FoxArmor {
 	}
 
 	public static boolean isOwnArmor(ItemStack stack) {
-		return ITEMS.contains(stack.getItem());
+		return ITEMS.stream().anyMatch(item -> stack.is(item.get()));
 	}
 
 	private static void shareHorseArmorInChests(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
@@ -106,8 +107,8 @@ public final class FoxArmor {
 		}
 
 		drops.replaceAll(stack -> {
-			Item foxArmor = HORSE_ARMOR_IN_CHESTS.get(stack.getItem());
-			return foxArmor != null && context.getRandom().nextFloat() < CHEST_LOOT_SHARE ? stack.transmuteCopy(foxArmor) : stack;
+			Supplier<Item> foxArmor = HORSE_ARMOR_IN_CHESTS.get(stack.getItem());
+			return foxArmor != null && context.getRandom().nextFloat() < CHEST_LOOT_SHARE ? stack.transmuteCopy(foxArmor.get()) : stack;
 		});
 	}
 
@@ -117,10 +118,10 @@ public final class FoxArmor {
 			.orElse(false);
 	}
 
-	private static Item register(String name, ArmorMaterial material, Item.Properties properties) {
+	private static Supplier<Item> register(String name, ArmorMaterial material, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, FoxyFriends.id(name));
 		ResourceKey<EquipmentAsset> asset = ResourceKey.create(EquipmentAssets.ROOT_ID, FoxyFriends.id(material.assetId().identifier().getPath()));
-		properties
+		return LoaderPlatform.INSTANCE.register(BuiltInRegistries.ITEM, key.identifier(), () -> new Item(properties
 			.durability(ArmorType.BODY.getDurability(material.durability()))
 			.repairable(material.repairIngredient())
 			.enchantable(material.enchantmentValue())
@@ -134,7 +135,7 @@ public final class FoxArmor {
 					.setCanBeSheared(true)
 					.setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_UNEQUIP_WOLF))
 					.build()
-			);
-		return Registry.register(BuiltInRegistries.ITEM, key, new Item(properties.setId(key)));
+			)
+			.setId(key)));
 	}
 }

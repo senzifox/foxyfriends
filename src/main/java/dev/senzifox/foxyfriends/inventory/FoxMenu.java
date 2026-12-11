@@ -40,7 +40,7 @@ public class FoxMenu extends AbstractContainerMenu {
 	}
 
 	FoxMenu(int containerId, Inventory inventory, Fox fox, Container storage) {
-		super(FoxInventory.MENU, containerId);
+		super(FoxInventory.MENU.get(), containerId);
 		this.fox = fox;
 		mouthSlot = addSlot(new MouthSlot(fox, 8, 18));
 		armorSlot = addSlot(new AdultEquipmentSlot(fox, inventory.player, EquipmentSlot.BODY, 8, 36, ARMOR_ICON));
