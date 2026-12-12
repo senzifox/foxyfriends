@@ -1,0 +1,92 @@
+plugins {
+	id("dev.kikugie.loom-back-compat")
+}
+
+version = sc.properties["mod.version"]
+base.archivesName = "${sc.properties["mod.id"]}-fabric-${sc.current.version}"
+
+val requiredJava = if (sc.current.parsed >= "26.1") JavaVersion.VERSION_25 else JavaVersion.VERSION_21
+
+repositories {
+	maven("https://maven.terraformersmc.com/releases") { name = "TerraformersMC" }
+	maven("https://maven.isxander.dev/releases") { name = "Xander Maven" }
+}
+
+loom {
+	splitEnvironmentSourceSets()
+
+	mods {
+		register("foxyfriends") {
+			sourceSet(sourceSets["main"])
+			sourceSet(sourceSets["client"])
+		}
+	}
+
+	runConfigs.all {
+		runDirectory = rootProject.file("run")
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "foxyfriends-gametest"
+		enableClientGameTests = false
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft("com.mojang:minecraft:${sc.current.version}")
+	loomx.applyMojangMappings()
+
+	modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+	modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties["deps.fabric_api"]}")
+
+	"modClientCompileOnly"("com.terraformersmc:modmenu:${sc.properties["deps.modmenu"]}")
+	"modClientCompileOnly"("dev.isxander:yet-another-config-lib:${sc.properties["deps.yacl"]}")
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = requiredJava
+	targetCompatibility = requiredJava
+}
+
+tasks {
+	withType<JavaCompile>().configureEach {
+		options.encoding = "UTF-8"
+		options.release = requiredJava.majorVersion.toInt()
+	}
+
+	processResources {
+		val expansions = mapOf(
+			"version" to sc.properties["mod.version"],
+			"minecraft" to sc.properties["mod.mc_compat"],
+			"fabric_api" to sc.properties["deps.fabric_api"].substringBefore('+'),
+			"java" to requiredJava.majorVersion,
+		)
+		inputs.properties(expansions)
+		filesMatching("fabric.mod.json") { expand(expansions) }
+		filesMatching("*.mixins.json") { expand(expansions) }
+		exclude("META-INF/neoforge.mods.toml")
+	}
+
+	named<ProcessResources>("processClientResources") {
+		val expansions = mapOf("java" to requiredJava.majorVersion)
+		inputs.properties(expansions)
+		filesMatching("*.mixins.json") { expand(expansions) }
+	}
+
+	withType<Jar> {
+		val modId = sc.properties["mod.id"]
+		inputs.property("modId", modId)
+		from(rootProject.file("LICENSE")) { rename { "${it}_$modId" } }
+	}
+
+	register<Copy>("collectJars") {
+		group = "build"
+		from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
+		into(rootProject.layout.buildDirectory.dir("libs"))
+	}
+}

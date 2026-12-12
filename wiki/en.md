@@ -30,7 +30,7 @@ English | [Русский](ru.md)
 The mod and Fabric API are needed on both server and client, if the mod versions don't match, the server won't let you in and tells which version it needs  
 Mod Menu and YACL are optional, client only, needed for the config screen  
 The built-in resource pack "FoxyFriends: He's a Fox" renames the vanilla Russian «лисица» to «лис», enabled by default, can be turned off on the resource packs screen  
-Building from source `./gradlew build` on JDK 25, the jar appears in `build/libs/`
+Building from source `./gradlew build collectJars` on JDK 25, the jar appears in `build/libs/`
 
 ## Taming
 Food - raw chicken, rabbit, cod, salmon, tropical fish (`#foxyfriends:fox_taming_food`), 1 item per feeding  

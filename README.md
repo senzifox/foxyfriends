@@ -90,7 +90,7 @@ With [Mod Menu](https://modrinth.com/mod/modmenu) and [YACL](https://modrinth.co
 
 The mod and [Fabric API](https://modrinth.com/mod/fabric-api) are needed on both server and client sides  
 [Mod Menu](https://modrinth.com/mod/modmenu) and [YACL](https://modrinth.com/mod/yacl) are optional, client only, for the config screen  
-Build with `./gradlew build`, jar in `build/libs/`
+Build with `./gradlew build collectJars`, jar in `build/libs/`
 
 ## Feedback
 For bugs, ideas or any other questions, [open an issue](https://github.com/senzifox/foxyfriends/issues) or [dm me](https://senzi.dev)

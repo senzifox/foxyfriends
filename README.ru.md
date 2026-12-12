@@ -91,7 +91,7 @@
 
 Мод и [Fabric API](https://modrinth.com/mod/fabric-api) нужны и на сервере, и на клиенте  
 [Mod Menu](https://modrinth.com/mod/modmenu) и [YACL](https://modrinth.com/mod/yacl) по желанию, только на клиенте, для экрана настроек  
-Сборка `./gradlew build`, jar появится в `build/libs/`
+Сборка `./gradlew build collectJars`, jar появится в `build/libs/`
 
 ## Обратная связь
 С багами, идеями или любыми другими вопросами пиши в [issues](https://github.com/senzifox/foxyfriends/issues) или [мне лично](https://senzi.dev)
