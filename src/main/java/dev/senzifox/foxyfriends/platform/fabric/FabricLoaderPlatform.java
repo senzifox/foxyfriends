@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -24,6 +25,13 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -33,14 +41,22 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -80,6 +96,48 @@ public final class FabricLoaderPlatform implements LoaderPlatform {
 			}
 		});
 		return new FabricFoxAttachment<>(type);
+	}
+
+	@Override
+	public <P extends CustomPacketPayload> void registerServerboundPayload(CustomPacketPayload.Type<P> type, StreamCodec<? super RegistryFriendlyByteBuf, P> codec, BiConsumer<P, ServerPlayer> handler) {
+		PayloadTypeRegistry.serverboundPlay().register(type, codec);
+		ServerPlayNetworking.registerGlobalReceiver(type, (payload, context) -> handler.accept(payload, context.player()));
+	}
+
+	@Override
+	public <P extends CustomPacketPayload> void registerClientboundPayload(CustomPacketPayload.Type<P> type, StreamCodec<? super RegistryFriendlyByteBuf, P> codec) {
+		PayloadTypeRegistry.clientboundPlay().register(type, codec);
+	}
+
+	@Override
+	public void sendToPlayer(ServerPlayer player, CustomPacketPayload payload) {
+		ServerPlayNetworking.send(player, payload);
+	}
+
+	@Override
+	public void sendToPlayersTracking(Entity entity, CustomPacketPayload payload) {
+		PlayerLookup.tracking(entity).forEach(player -> ServerPlayNetworking.send(player, payload));
+	}
+
+	@Override
+	public void requireMatchingClientVersion(Identifier channel, String version, Function<@Nullable String, Component> mismatchMessage) {
+		ServerLoginConnectionEvents.QUERY_START.register((listener, server, sender, synchronizer) -> sender.sendPacket(channel, FabricVersionQuery.write(version)));
+		ServerLoginNetworking.registerGlobalReceiver(channel, (server, listener, understood, buf, synchronizer, responseSender) -> {
+			String clientVersion = understood ? buf.readUtf() : null;
+			if (!version.equals(clientVersion)) {
+				listener.disconnect(mismatchMessage.apply(clientVersion));
+			}
+		});
+	}
+
+	@Override
+	public <M extends AbstractContainerMenu> MenuType<M> createEntityMenuType(EntityMenuFactory<M> factory) {
+		return new ExtendedMenuType<>(factory::create, ByteBufCodecs.VAR_INT);
+	}
+
+	@Override
+	public void openEntityMenu(ServerPlayer player, MenuProvider provider, Entity entity) {
+		player.openMenu(new EntityMenuProvider(provider, entity.getId()));
 	}
 
 	@Override
@@ -142,5 +200,22 @@ public final class FabricLoaderPlatform implements LoaderPlatform {
 
 	private static ModContainer modContainer() {
 		return FabricLoader.getInstance().getModContainer(FoxyFriends.MOD_ID).orElseThrow();
+	}
+
+	private record EntityMenuProvider(MenuProvider delegate, int entityId) implements ExtendedMenuProvider<Integer> {
+		@Override
+		public Integer getScreenOpeningData(ServerPlayer player) {
+			return entityId;
+		}
+
+		@Override
+		public Component getDisplayName() {
+			return delegate.getDisplayName();
+		}
+
+		@Override
+		public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
+			return delegate.createMenu(containerId, inventory, player);
+		}
 	}
 }

@@ -8,9 +8,6 @@ import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.stats.FoxStats;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.UUID;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -35,7 +32,7 @@ public final class FoxPatting {
 	}
 
 	public static void init() {
-		PayloadTypeRegistry.clientboundPlay().register(FoxPatPayload.TYPE, FoxPatPayload.STREAM_CODEC);
+		LoaderPlatform.INSTANCE.registerClientboundPayload(FoxPatPayload.TYPE, FoxPatPayload.STREAM_CODEC);
 		LoaderPlatform.INSTANCE.onPlayerInteractWithEntity((player, entity, hand) ->
 			entity instanceof Player patted && isFoxAtHeart(patted) && isPatGesture(player, hand) ? pat(player, patted) : InteractionResult.PASS);
 	}
@@ -92,9 +89,9 @@ public final class FoxPatting {
 			level.sendParticles(ParticleTypes.HEART, patted.getX(), patted.getY(0.8), patted.getZ(), 2, 0.25, 0.15, 0.25, 0.0);
 			patted.playSound(SoundEvents.FOX_AMBIENT, 0.8F, 1.2F);
 			FoxPatPayload payload = new FoxPatPayload(patted.getId());
-			PlayerLookup.tracking(patted).forEach(tracking -> ServerPlayNetworking.send(tracking, payload));
+			LoaderPlatform.INSTANCE.sendToPlayersTracking(patted, payload);
 			if (patted instanceof ServerPlayer self) {
-				ServerPlayNetworking.send(self, payload);
+				LoaderPlatform.INSTANCE.sendToPlayer(self, payload);
 			}
 		}
 
