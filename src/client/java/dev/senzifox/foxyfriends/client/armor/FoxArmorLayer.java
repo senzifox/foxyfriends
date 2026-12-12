@@ -2,7 +2,7 @@ package dev.senzifox.foxyfriends.client.armor;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.senzifox.foxyfriends.armor.FoxArmor;
-import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import dev.senzifox.foxyfriends.client.render.RenderStateKey;
 import net.minecraft.client.model.animal.fox.FoxModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.equipment.Equippable;
 
 public class FoxArmorLayer extends RenderLayer<FoxRenderState, FoxModel> {
-	public static final RenderStateDataKey<ItemStack> BODY_ARMOR = RenderStateDataKey.create(() -> "foxyfriends:body_armor");
+	public static final RenderStateKey<ItemStack> BODY_ARMOR = RenderStateKey.create("foxyfriends:body_armor");
 	private static final String OVERLAY_SUFFIX = "_overlay";
 	private static final int UNDYED_COLOR = -1;
 	private static final int BASE_ORDER = 3;
@@ -30,7 +30,7 @@ public class FoxArmorLayer extends RenderLayer<FoxRenderState, FoxModel> {
 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, FoxRenderState state, float yRot, float xRot) {
-		ItemStack armor = state.getData(BODY_ARMOR);
+		ItemStack armor = BODY_ARMOR.get(state);
 		if (armor == null || !FoxArmor.isOwnArmor(armor) || state.isBaby || state.isInvisible) {
 			return;
 		}

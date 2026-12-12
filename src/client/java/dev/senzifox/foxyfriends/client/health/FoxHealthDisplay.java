@@ -2,9 +2,9 @@ package dev.senzifox.foxyfriends.client.health;
 
 import dev.senzifox.foxyfriends.client.config.FoxClientConfig;
 import dev.senzifox.foxyfriends.client.mixin.HudAccessor;
+import dev.senzifox.foxyfriends.client.platform.ClientLoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.Comparator;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -22,7 +22,7 @@ public final class FoxHealthDisplay {
 	}
 
 	public static void init() {
-		ClientTickEvents.END_CLIENT_TICK.register(FoxHealthDisplay::tick);
+		ClientLoaderPlatform.INSTANCE.onClientTickEnd(FoxHealthDisplay::tick);
 	}
 
 	private static void tick(Minecraft minecraft) {

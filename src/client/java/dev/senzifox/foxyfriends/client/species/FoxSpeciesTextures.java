@@ -1,17 +1,17 @@
 package dev.senzifox.foxyfriends.client.species;
 
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.client.render.RenderStateKey;
 import dev.senzifox.foxyfriends.species.FoxSpecies;
 import java.util.EnumMap;
 import java.util.Map;
-import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxSpeciesTextures {
-	public static final RenderStateDataKey<FoxSpecies> SPECIES = RenderStateDataKey.create(() -> "foxyfriends:species");
-	public static final RenderStateDataKey<Boolean> ALBINO = RenderStateDataKey.create(() -> "foxyfriends:albino");
+	public static final RenderStateKey<FoxSpecies> SPECIES = RenderStateKey.create("foxyfriends:species");
+	public static final RenderStateKey<Boolean> ALBINO = RenderStateKey.create("foxyfriends:albino");
 	private static final Map<FoxSpecies, Textures> TEXTURES = new EnumMap<>(FoxSpecies.class);
 	private static final Textures ALBINO_TEXTURES = Textures.in("albino");
 
@@ -27,10 +27,10 @@ public final class FoxSpeciesTextures {
 	}
 
 	public static @Nullable Identifier get(FoxRenderState state) {
-		if (Boolean.TRUE.equals(state.getData(ALBINO))) {
+		if (Boolean.TRUE.equals(ALBINO.get(state))) {
 			return ALBINO_TEXTURES.pick(state.isBaby, state.isSleeping);
 		}
-		FoxSpecies species = state.getData(SPECIES);
+		FoxSpecies species = SPECIES.get(state);
 		Textures textures = species == null ? null : TEXTURES.get(species);
 		return textures == null ? null : textures.pick(state.isBaby, state.isSleeping);
 	}

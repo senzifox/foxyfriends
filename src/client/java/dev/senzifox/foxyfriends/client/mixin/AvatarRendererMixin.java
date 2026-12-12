@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AvatarRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void foxyfriends$extractPat(Avatar avatar, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
-		state.setData(FoxPatAnimation.SQUASH, FoxPatAnimation.squash(avatar, partialTicks));
+		FoxPatAnimation.SQUASH.set(state, FoxPatAnimation.squash(avatar, partialTicks));
 	}
 
 	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"))

@@ -24,13 +24,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class FoxRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/animal/fox/Fox;Lnet/minecraft/client/renderer/entity/state/FoxRenderState;F)V", at = @At("TAIL"))
 	private void foxyfriends$extractGear(Fox fox, FoxRenderState state, float partialTicks, CallbackInfo ci) {
-		state.setData(FoxCollarLayer.COLLAR_COLOR, FoxOwnership.isTame(fox) ? FoxCollar.getColor(fox) : null);
-		state.setData(FoxCollarLayer.COLLAR_GLOWING, FoxCollar.isGlowing(fox));
-		state.setData(FoxArmorLayer.BODY_ARMOR, fox.getBodyArmorItem().copy());
-		state.setData(FoxSaddlebagsLayer.WORN, FoxSaddlebags.isSaddlebags(fox.getItemBySlot(FoxSaddlebags.SLOT)));
-		state.setData(FoxPatAnimation.SQUASH, FoxPatAnimation.squash(fox, partialTicks));
-		state.setData(FoxSpeciesTextures.SPECIES, FoxSpeciesData.get(fox));
-		state.setData(FoxSpeciesTextures.ALBINO, FoxSpeciesData.isAlbino(fox));
+		FoxCollarLayer.COLLAR_COLOR.set(state, FoxOwnership.isTame(fox) ? FoxCollar.getColor(fox) : null);
+		FoxCollarLayer.COLLAR_GLOWING.set(state, FoxCollar.isGlowing(fox));
+		FoxArmorLayer.BODY_ARMOR.set(state, fox.getBodyArmorItem().copy());
+		FoxSaddlebagsLayer.WORN.set(state, FoxSaddlebags.isSaddlebags(fox.getItemBySlot(FoxSaddlebags.SLOT)));
+		FoxPatAnimation.SQUASH.set(state, FoxPatAnimation.squash(fox, partialTicks));
+		FoxSpeciesTextures.SPECIES.set(state, FoxSpeciesData.get(fox));
+		FoxSpeciesTextures.ALBINO.set(state, FoxSpeciesData.isAlbino(fox));
 	}
 
 	@Inject(method = "getTextureLocation(Lnet/minecraft/client/renderer/entity/state/FoxRenderState;)Lnet/minecraft/resources/Identifier;", at = @At("HEAD"), cancellable = true)

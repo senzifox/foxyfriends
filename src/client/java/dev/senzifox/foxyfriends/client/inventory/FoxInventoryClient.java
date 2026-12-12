@@ -1,12 +1,10 @@
 package dev.senzifox.foxyfriends.client.inventory;
 
+import dev.senzifox.foxyfriends.client.platform.ClientLoaderPlatform;
 import dev.senzifox.foxyfriends.inventory.FoxInventory;
 import dev.senzifox.foxyfriends.inventory.OpenFoxInventoryPayload;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.phys.EntityHitResult;
@@ -17,8 +15,8 @@ public final class FoxInventoryClient {
 	}
 
 	public static void init() {
-		MenuScreens.register(FoxInventory.MENU.get(), FoxInventoryScreen::new);
-		ClientTickEvents.START_CLIENT_TICK.register(FoxInventoryClient::tick);
+		ClientLoaderPlatform.INSTANCE.registerMenuScreen(FoxInventory.MENU, FoxInventoryScreen::new);
+		ClientLoaderPlatform.INSTANCE.onClientTickStart(FoxInventoryClient::tick);
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -33,7 +31,7 @@ public final class FoxInventoryClient {
 		}
 
 		if (pressed) {
-			ClientPlayNetworking.send(new OpenFoxInventoryPayload(fox.getId()));
+			ClientLoaderPlatform.INSTANCE.sendToServer(new OpenFoxInventoryPayload(fox.getId()));
 		}
 	}
 

@@ -2,7 +2,7 @@ package dev.senzifox.foxyfriends.client.collar;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.senzifox.foxyfriends.FoxyFriends;
-import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import dev.senzifox.foxyfriends.client.render.RenderStateKey;
 import net.minecraft.client.model.animal.fox.FoxModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -15,8 +15,8 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.DyeColor;
 
 public class FoxCollarLayer extends RenderLayer<FoxRenderState, FoxModel> {
-	public static final RenderStateDataKey<DyeColor> COLLAR_COLOR = RenderStateDataKey.create(() -> "foxyfriends:collar_color");
-	public static final RenderStateDataKey<Boolean> COLLAR_GLOWING = RenderStateDataKey.create(() -> "foxyfriends:collar_glowing");
+	public static final RenderStateKey<DyeColor> COLLAR_COLOR = RenderStateKey.create("foxyfriends:collar_color");
+	public static final RenderStateKey<Boolean> COLLAR_GLOWING = RenderStateKey.create("foxyfriends:collar_glowing");
 	private static final Identifier COLLAR_LOCATION = FoxyFriends.id("textures/entity/fox/collar.png");
 	private static final Identifier BABY_COLLAR_LOCATION = FoxyFriends.id("textures/entity/fox/collar_baby.png");
 
@@ -26,10 +26,10 @@ public class FoxCollarLayer extends RenderLayer<FoxRenderState, FoxModel> {
 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, FoxRenderState state, float yRot, float xRot) {
-		DyeColor collarColor = state.getData(COLLAR_COLOR);
+		DyeColor collarColor = COLLAR_COLOR.get(state);
 		if (collarColor != null && !state.isInvisible) {
 			Identifier collarLocation = state.isBaby ? BABY_COLLAR_LOCATION : COLLAR_LOCATION;
-			int collarLight = Boolean.TRUE.equals(state.getData(COLLAR_GLOWING)) ? LightCoordsUtil.FULL_BRIGHT : lightCoords;
+			int collarLight = Boolean.TRUE.equals(COLLAR_GLOWING.get(state)) ? LightCoordsUtil.FULL_BRIGHT : lightCoords;
 			submitNodeCollector.order(1)
 				.submitModel(
 					this.getParentModel(),
