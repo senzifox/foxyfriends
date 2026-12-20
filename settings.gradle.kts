@@ -20,6 +20,7 @@ stonecutter {
 			for (loader in loaders) version("$minecraft-$loader", minecraft).buildscript("build.$loader.gradle.kts")
 		}
 
+		match("26.4", "fabric")
 		match("26.3", "fabric")
 		vcsVersion = "26.3-fabric"
 	}

@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponents;
+//? if >=26.4 {
+/*import net.minecraft.core.dispenser.DispenseBehaviorIds;
+*///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -123,9 +126,16 @@ public final class FoxArmor {
 					.setAsset(asset)
 					.setAllowedEntities(EntityTypes.FOX)
 					.setCanBeSheared(true)
+					//? if >=26.4 {
+					/*.setShearingSound(SoundEvents.ARMOR_UNEQUIP_WOLF)
+					*///?} else {
 					.setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_UNEQUIP_WOLF))
+					//?}
 					.build()
 			)
+			//? if >=26.4 {
+			/*.dispensed(DispenseBehaviorIds.EQUIPMENT)
+			*///?}
 			.setId(key)));
 	}
 }

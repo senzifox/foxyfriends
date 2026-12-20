@@ -11,6 +11,9 @@ import net.minecraft.client.renderer.entity.state.FoxRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+//? if >=26.4 {
+/*import net.minecraft.util.CommonColors;
+*///?}
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.item.DyeColor;
 
@@ -38,7 +41,11 @@ public class FoxCollarLayer extends RenderLayer<FoxRenderState, FoxModel> {
 					RenderTypes.entityCutout(collarLocation),
 					collarLight,
 					OverlayTexture.NO_OVERLAY,
+					//? if >=26.4 {
+					/*CommonColors.TEXTURE_TINT_COLORS.pick(collarColor),
+					*///?} else {
 					collarColor.getTextureDiffuseColor(),
+					//?}
 					null,
 					state.outlineColor
 				);

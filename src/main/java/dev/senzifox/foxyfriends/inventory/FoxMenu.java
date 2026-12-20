@@ -121,7 +121,11 @@ public class FoxMenu extends AbstractContainerMenu {
 		private final Fox fox;
 
 		private MouthSlot(Fox fox, int x, int y) {
+			//? if >=26.4 {
+			/*super(fox.createEquipmentSlotContainer(EquipmentSlot.MAINHAND), 0, x, y, Slot.Section.EQUIPMENT);
+			*///?} else {
 			super(fox.createEquipmentSlotContainer(EquipmentSlot.MAINHAND), 0, x, y);
+			//?}
 			this.fox = fox;
 		}
 
@@ -185,7 +189,11 @@ public class FoxMenu extends AbstractContainerMenu {
 		private final Player player;
 
 		private StorageSlot(Fox fox, Player player, Container storage, int index, int x, int y) {
+			//? if >=26.4 {
+			/*super(storage, index, x, y, Slot.Section.CONTAINER);
+			*///?} else {
 			super(storage, index, x, y);
+			//?}
 			this.fox = fox;
 			this.player = player;
 		}

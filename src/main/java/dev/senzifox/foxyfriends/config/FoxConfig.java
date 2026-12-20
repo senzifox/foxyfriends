@@ -9,6 +9,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.Permissions;
 import org.jspecify.annotations.Nullable;
 
 public final class FoxConfig {
@@ -22,7 +24,7 @@ public final class FoxConfig {
 		LoaderPlatform.INSTANCE.onServerStarting(FILE::loadOrLog);
 		LoaderPlatform.INSTANCE.onRegisterCommands(dispatcher -> dispatcher.register(
 			Commands.literal(FoxyFriends.MOD_ID)
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
 				.then(Commands.literal("reload").executes(FoxConfig::reload))
 		));
 	}

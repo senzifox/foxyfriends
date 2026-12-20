@@ -16,6 +16,10 @@ import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+/*import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
+*///?}
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
@@ -23,8 +27,15 @@ import net.minecraft.client.model.animal.fox.FoxModel;
 import net.minecraft.client.renderer.entity.FoxRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
+//? if >=26.4 {
+/*import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+*///?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+//? if >=26.4 {
+/*import net.minecraft.resources.ResourceKey;
+*///?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -71,7 +82,12 @@ public final class FabricClientLoaderPlatform implements ClientLoaderPlatform {
 
 	@Override
 	public <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void registerMenuScreen(Supplier<MenuType<M>> menu, MenuScreenFactory<M, S> factory) {
+		//? if >=26.4 {
+		/*MenuScreens.ScreenConstructor<M, S> constructor = factory::create;
+		Registry.register(BuiltInClientRegistries.MENU_SCREEN, ResourceKey.create(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(menu.get())), constructor);
+		*///?} else {
 		MenuScreens.register(menu.get(), factory::create);
+		//?}
 	}
 
 	@Override
