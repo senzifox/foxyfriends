@@ -30,10 +30,12 @@ public class FoxOwnerHurtByTargetGoal extends TargetGoal {
 			return false;
 		}
 
+		//? if >=26.3 {
 		DamageSource source = owner.getLastDamageSource(DAMAGE_MEMORY_TICKS);
 		if (source == null || source.is(DamageTypeTags.NO_WOLF_RETALIATION)) {
 			return false;
 		}
+		//?}
 
 		attacker = owner.getLastHurtByMob();
 		return owner.getLastHurtByMobTimestamp() != timestamp

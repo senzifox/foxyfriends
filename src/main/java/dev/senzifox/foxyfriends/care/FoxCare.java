@@ -4,6 +4,7 @@ import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.advancement.FoxAdvancements;
 import dev.senzifox.foxyfriends.config.FoxConfig;
 import dev.senzifox.foxyfriends.config.FoxyFriendsConfig;
+import dev.senzifox.foxyfriends.mixin.LivingEntityAccessor;
 import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import dev.senzifox.foxyfriends.wounded.FoxWounds;
@@ -57,9 +58,13 @@ public final class FoxCare {
 		}
 
 		FoxyFriendsConfig config = FoxConfig.get();
-		if (fox.tickCount % config.regenIntervalTicks() == 0 && fox.isAlive() && hasMissingHealth(fox) && fox.getLastDamageSource(config.regenCalmTicks()) == null) {
+		if (fox.tickCount % config.regenIntervalTicks() == 0 && fox.isAlive() && hasMissingHealth(fox) && !wasHurtWithin(fox, config.regenCalmTicks())) {
 			fox.heal(config.regenAmount());
 		}
+	}
+
+	private static boolean wasHurtWithin(Fox fox, int ticks) {
+		return fox.level().getGameTime() - ((LivingEntityAccessor) fox).foxyfriends$lastDamageStamp() <= ticks;
 	}
 
 	public static @Nullable InteractionResult interact(Fox fox, Player player, InteractionHand hand) {

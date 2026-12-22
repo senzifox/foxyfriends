@@ -16,6 +16,7 @@
 		"FoxSearchForItemsGoalMixin",
 		"FoxSeekShelterGoalMixin",
 		"FoxSleepGoalMixin",
+		"LivingEntityAccessor",
 		"LivingEntityMixin",
 		"MobMixin",
 		"NameTagItemMixin",

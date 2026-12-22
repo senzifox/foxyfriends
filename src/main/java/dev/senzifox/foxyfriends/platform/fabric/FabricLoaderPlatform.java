@@ -61,6 +61,9 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.biome.Biome;
+//? if <26.3 {
+/*import net.minecraft.world.level.biome.MobSpawnSettings;
+*///?}
 import org.jspecify.annotations.Nullable;
 
 public final class FabricLoaderPlatform implements LoaderPlatform {
@@ -194,7 +197,11 @@ public final class FabricLoaderPlatform implements LoaderPlatform {
 		BiomeModifications.create(id).add(
 			ModificationPhase.ADDITIONS,
 			context -> biomes.test(context.getBiomeHolder()),
+			//? if >=26.3 {
 			context -> context.getMobSpawnSettings().addSpawn(type, weight, minGroup, maxGroup)
+			//?} else {
+			/*context -> context.getMobSpawnSettings().addSpawn(type.getCategory(), new MobSpawnSettings.SpawnerData(type, minGroup, maxGroup), weight)
+			*///?}
 		);
 	}
 

@@ -70,6 +70,35 @@ tasks {
 		filesMatching("fabric.mod.json") { expand(expansions) }
 		filesMatching("*.mixins.json") { expand(expansions) }
 		exclude("META-INF/neoforge.mods.toml")
+
+		val usesListedAdvancementConditions = sc.current.parsed < "26.3"
+		inputs.property("usesListedAdvancementConditions", usesListedAdvancementConditions)
+		doLast {
+			if (!usesListedAdvancementConditions) return@doLast
+			destinationDir.walk()
+				.filter { it.isFile && it.extension == "json" && "/advancement/" in it.invariantSeparatorsPath }
+				.forEach { file ->
+					@Suppress("UNCHECKED_CAST")
+					val advancement = groovy.json.JsonSlurper().parse(file) as MutableMap<String, Any?>
+					@Suppress("UNCHECKED_CAST")
+					val criteria = advancement["criteria"] as? Map<String, MutableMap<String, Any?>> ?: return@forEach
+					for (criterion in criteria.values) {
+						@Suppress("UNCHECKED_CAST")
+						val conditions = criterion["conditions"] as? MutableMap<String, Any?> ?: continue
+						if (criterion["trigger"] == "minecraft:recipe_unlocked" && "recipes" in conditions) {
+							conditions["recipe"] = conditions.remove("recipes")
+						}
+						conditions.replaceAll { _, condition ->
+							if (condition is Map<*, *> && condition["type"] is String) {
+								listOf(mapOf("condition" to condition["type"]) + condition.filterKeys { it != "type" })
+							} else {
+								condition
+							}
+						}
+					}
+					file.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(advancement)))
+				}
+		}
 	}
 
 	named<ProcessResources>("processClientResources") {

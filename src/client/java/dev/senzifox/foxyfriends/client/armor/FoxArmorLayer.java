@@ -2,6 +2,7 @@ package dev.senzifox.foxyfriends.client.armor;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.senzifox.foxyfriends.armor.FoxArmor;
+import dev.senzifox.foxyfriends.client.render.FoxLayerRendering;
 import dev.senzifox.foxyfriends.client.render.RenderStateKey;
 import net.minecraft.client.model.animal.fox.FoxModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -10,7 +11,6 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +22,8 @@ public class FoxArmorLayer extends RenderLayer<FoxRenderState, FoxModel> {
 	private static final String OVERLAY_SUFFIX = "_overlay";
 	private static final int UNDYED_COLOR = -1;
 	private static final int BASE_ORDER = 3;
-	private static final int OVERLAY_ORDER = 4;
+	private static final int GLINT_ORDER = 4;
+	private static final int OVERLAY_ORDER = 5;
 
 	public FoxArmorLayer(RenderLayerParent<FoxRenderState, FoxModel> renderer) {
 		super(renderer);
@@ -41,35 +42,28 @@ public class FoxArmorLayer extends RenderLayer<FoxRenderState, FoxModel> {
 		}
 
 		Identifier asset = equippable.assetId().get().identifier();
-		if (armor.is(FoxArmor.LEATHER_FOX_ARMOR.get())) {
-			int color = DyedItemColor.getOrDefault(armor, DyedItemColor.LEATHER_COLOR);
-			submitLayer(poseStack, submitNodeCollector, lightCoords, state, baseType(armor, texture(asset, "")), color, BASE_ORDER);
-			submitLayer(poseStack, submitNodeCollector, lightCoords, state, RenderTypes.entityCutout(texture(asset, OVERLAY_SUFFIX)), UNDYED_COLOR, OVERLAY_ORDER);
-		} else {
-			submitLayer(poseStack, submitNodeCollector, lightCoords, state, baseType(armor, texture(asset, "")), UNDYED_COLOR, BASE_ORDER);
+		boolean isLeather = armor.is(FoxArmor.LEATHER_FOX_ARMOR.get());
+		int baseColor = isLeather ? DyedItemColor.getOrDefault(armor, DyedItemColor.LEATHER_COLOR) : UNDYED_COLOR;
+		FoxLayerRendering.submit(submitNodeCollector, BASE_ORDER, this.getParentModel(), state, poseStack, baseType(armor, texture(asset, "")), lightCoords, baseColor);
+		//? if <26.3 {
+		/*if (armor.hasFoil()) {
+			FoxLayerRendering.submit(submitNodeCollector, GLINT_ORDER, this.getParentModel(), state, poseStack, RenderTypes.armorEntityGlint(), lightCoords, baseColor);
+		}
+		*///?}
+		if (isLeather) {
+			FoxLayerRendering.submit(submitNodeCollector, OVERLAY_ORDER, this.getParentModel(), state, poseStack, RenderTypes.entityCutout(texture(asset, OVERLAY_SUFFIX)), lightCoords, UNDYED_COLOR);
 		}
 	}
 
 	private static RenderType baseType(ItemStack armor, Identifier texture) {
+		//? if >=26.3 {
 		return armor.hasFoil() ? RenderTypes.armorCutoutNoCullGlint(texture) : RenderTypes.entityCutout(texture);
+		//?} else {
+		/*return RenderTypes.entityCutout(texture);
+		*///?}
 	}
 
 	private static Identifier texture(Identifier asset, String suffix) {
 		return asset.withPath(path -> "textures/entity/fox/armor/" + path + suffix + ".png");
-	}
-
-	private void submitLayer(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int lightCoords, FoxRenderState state, RenderType renderType, int color, int order) {
-		submitNodeCollector.order(order)
-			.submitModel(
-				this.getParentModel(),
-				state,
-				poseStack,
-				renderType,
-				lightCoords,
-				OverlayTexture.NO_OVERLAY,
-				color,
-				null,
-				state.outlineColor
-			);
 	}
 }

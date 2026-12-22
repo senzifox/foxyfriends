@@ -2,6 +2,7 @@ package dev.senzifox.foxyfriends.client.inventory;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.senzifox.foxyfriends.FoxyFriends;
+import dev.senzifox.foxyfriends.client.render.FoxLayerRendering;
 import dev.senzifox.foxyfriends.client.render.RenderStateKey;
 import net.minecraft.client.model.animal.fox.FoxModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -9,7 +10,6 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 public class FoxSaddlebagsLayer extends RenderLayer<FoxRenderState, FoxModel> {
@@ -28,17 +28,6 @@ public class FoxSaddlebagsLayer extends RenderLayer<FoxRenderState, FoxModel> {
 			return;
 		}
 
-		submitNodeCollector.order(ORDER)
-			.submitModel(
-				this.getParentModel(),
-				state,
-				poseStack,
-				RenderTypes.entityCutout(TEXTURE),
-				lightCoords,
-				OverlayTexture.NO_OVERLAY,
-				UNDYED_COLOR,
-				null,
-				state.outlineColor
-			);
+		FoxLayerRendering.submit(submitNodeCollector, ORDER, this.getParentModel(), state, poseStack, RenderTypes.entityCutout(TEXTURE), lightCoords, UNDYED_COLOR);
 	}
 }
