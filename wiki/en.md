@@ -25,7 +25,10 @@ English | [Русский](ru.md)
 ## Installation
 | minecraft | fabric loader | fabric api | java |
 |-|-|-|-|
+| 26.4–26.4.1 | 0.20.1+ | 0.170.1+ | 25+ |
 | 26.3 | 0.20.1+ | 0.165.0+ | 25+ |
+| 26.2 | 0.20.1+ | 0.161.1+ | 25+ |
+| 26.1–26.1.2 | 0.20.1+ | 0.155.4+ | 25+ |
 
 The mod and Fabric API are needed on both server and client, if the mod versions don't match, the server won't let you in and tells which version it needs  
 Mod Menu and YACL are optional, client only, needed for the config screen  

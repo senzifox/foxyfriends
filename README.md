@@ -84,9 +84,12 @@ With [Mod Menu](https://modrinth.com/mod/modmenu) and [YACL](https://modrinth.co
 
 ## Requirements
 
-| minecraft | fabric loader | fabric api | java |
+| minecraft   | fabric loader | fabric api | java |
 |-|-|-|-|
-| 26.3      | 0.20.1+       | 0.165.0+   | 25+  |
+| 26.4–26.4.1 | 0.20.1+       | 0.170.1+   | 25+  |
+| 26.3        | 0.20.1+       | 0.165.0+   | 25+  |
+| 26.2        | 0.20.1+       | 0.161.1+   | 25+  |
+| 26.1–26.1.2 | 0.20.1+       | 0.155.4+   | 25+  |
 
 The mod and [Fabric API](https://modrinth.com/mod/fabric-api) are needed on both server and client sides  
 [Mod Menu](https://modrinth.com/mod/modmenu) and [YACL](https://modrinth.com/mod/yacl) are optional, client only, for the config screen  

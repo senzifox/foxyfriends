@@ -85,9 +85,12 @@
 
 ## Требования
 
-| minecraft | fabric loader | fabric api | java |
+| minecraft   | fabric loader | fabric api | java |
 |-|-|-|-|
-| 26.3      | 0.20.1+       | 0.165.0+   | 25+  |
+| 26.4–26.4.1 | 0.20.1+       | 0.170.1+   | 25+  |
+| 26.3        | 0.20.1+       | 0.165.0+   | 25+  |
+| 26.2        | 0.20.1+       | 0.161.1+   | 25+  |
+| 26.1–26.1.2 | 0.20.1+       | 0.155.4+   | 25+  |
 
 Мод и [Fabric API](https://modrinth.com/mod/fabric-api) нужны и на сервере, и на клиенте  
 [Mod Menu](https://modrinth.com/mod/modmenu) и [YACL](https://modrinth.com/mod/yacl) по желанию, только на клиенте, для экрана настроек  
