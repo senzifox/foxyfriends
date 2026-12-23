@@ -5,7 +5,6 @@ import dev.senzifox.foxyfriends.collar.FoxCollar;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
 import dev.senzifox.foxyfriends.platform.FoxAttachment;
 import dev.senzifox.foxyfriends.platform.FoxAttachments;
-import dev.senzifox.foxyfriends.platform.LoaderPlatform;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityReference;
@@ -26,16 +25,11 @@ public final class FoxOwnership {
 	}
 
 	public static void init() {
-		LoaderPlatform.INSTANCE.onLivingDeath((entity, source) -> {
-			if (entity instanceof Fox fox && fox.level() instanceof ServerLevel level) {
-				announceDeath(fox, level);
-			}
-		});
 	}
 
-	private static void announceDeath(Fox fox, ServerLevel level) {
+	public static void announceDeath(Fox fox) {
 		EntityReference<LivingEntity> reference = getOwnerReference(fox);
-		if (reference == null || !level.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES)) {
+		if (reference == null || !(fox.level() instanceof ServerLevel level) || !level.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES)) {
 			return;
 		}
 

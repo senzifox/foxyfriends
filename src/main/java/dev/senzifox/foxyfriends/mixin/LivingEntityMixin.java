@@ -2,6 +2,7 @@ package dev.senzifox.foxyfriends.mixin;
 
 import dev.senzifox.foxyfriends.care.FoxCare;
 import dev.senzifox.foxyfriends.mouth.FoxMouth;
+import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import dev.senzifox.foxyfriends.wounded.FoxWounds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -31,6 +32,13 @@ public abstract class LivingEntityMixin {
 			FoxCare.onSavedByTotem(fox);
 		} else if (FoxWounds.tryWound(fox, source)) {
 			cir.setReturnValue(true);
+		}
+	}
+
+	@Inject(method = "die", at = @At("HEAD"))
+	private void foxyfriends$announceFoxDeath(DamageSource source, CallbackInfo ci) {
+		if ((Object) this instanceof Fox fox) {
+			FoxOwnership.announceDeath(fox);
 		}
 	}
 
