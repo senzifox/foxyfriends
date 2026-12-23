@@ -4,6 +4,7 @@ import dev.senzifox.foxyfriends.client.config.FoxClientConfig;
 import dev.senzifox.foxyfriends.client.mixin.HudAccessor;
 import dev.senzifox.foxyfriends.client.platform.ClientLoaderPlatform;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
+import dev.senzifox.foxyfriends.wounded.FoxWounds;
 import java.util.Comparator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -69,9 +70,10 @@ public final class FoxHealthDisplay {
 	}
 
 	private static Component healthLine(Fox fox) {
+		float health = FoxWounds.isWounded(fox) ? FoxWounds.WOUNDED_HEALTH : fox.getHealth();
 		return fox.getDisplayName().copy()
 			.append("  ")
 			.append(Component.literal("❤ ").withStyle(ChatFormatting.RED))
-			.append(Component.literal(Mth.ceil(fox.getHealth()) + "/" + Mth.ceil(fox.getMaxHealth())));
+			.append(Component.literal(Mth.ceil(health) + "/" + Mth.ceil(fox.getMaxHealth())));
 	}
 }

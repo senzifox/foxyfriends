@@ -44,7 +44,7 @@ public final class FoxWounds {
 		Codec.BOOL,
 		ByteBufCodecs.BOOL
 	);
-	private static final float WOUNDED_HEALTH = 1.0F;
+	public static final float WOUNDED_HEALTH = 1.0F;
 	private static final int WHIMPER_INTERVAL_TICKS = 60;
 	private static final int RECOVERY_TICKS = 1200;
 
