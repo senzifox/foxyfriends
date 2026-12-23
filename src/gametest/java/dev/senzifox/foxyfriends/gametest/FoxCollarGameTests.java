@@ -4,6 +4,8 @@ import dev.senzifox.foxyfriends.collar.FoxCollar;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
@@ -12,6 +14,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -79,7 +82,14 @@ public class FoxCollarGameTests {
 	}
 
 	private static ItemStack dye(Fox fox, Player player, DyeColor color) {
-		return use(fox, player, new ItemStack(Items.DYE.pick(color)));
+		return use(fox, player, new ItemStack(dyeItem(color)));
+	}
+
+	private static Item dyeItem(DyeColor color) {
+		return BuiltInRegistries.ITEM.stream()
+			.filter(item -> item.components().get(DataComponents.DYE) == color)
+			.findFirst()
+			.orElseThrow();
 	}
 
 	private static ItemStack use(Fox fox, Player player, ItemStack stack) {

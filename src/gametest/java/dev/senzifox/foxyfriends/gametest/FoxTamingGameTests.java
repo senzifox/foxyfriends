@@ -22,7 +22,7 @@ public class FoxTamingGameTests {
 	@GameTest
 	public void trustingFoxIsTamedByFood(GameTestHelper helper) {
 		Fox fox = helper.spawn(EntityTypes.FOX, FOX_POS);
-		Player player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player player = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		((FoxAccessor) fox).foxyfriends$addTrustedEntity(player);
 
 		ItemStack food = feed(fox, player, Items.RABBIT);
@@ -35,8 +35,8 @@ public class FoxTamingGameTests {
 	@GameTest
 	public void tamedFoxKeepsItsOwner(GameTestHelper helper) {
 		Fox fox = helper.spawn(EntityTypes.FOX, FOX_POS);
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
-		Player stranger = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
+		Player stranger = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		FoxOwnership.tame(fox, owner);
 		((FoxAccessor) fox).foxyfriends$addTrustedEntity(stranger);
 
@@ -55,8 +55,8 @@ public class FoxTamingGameTests {
 
 	@GameTest
 	public void babyGoesToWhoeverFedTheFirstParent(GameTestHelper helper) {
-		ServerPlayer owner = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
-		ServerPlayer stranger = (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+		ServerPlayer owner = (ServerPlayer) MockServerPlayers.create(helper, GameType.SURVIVAL);
+		ServerPlayer stranger = (ServerPlayer) MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox parent = helper.spawn(EntityTypes.FOX, FOX_POS);
 		Fox partner = helper.spawn(EntityTypes.FOX, FOX_POS);
 		FoxOwnership.tame(parent, owner);

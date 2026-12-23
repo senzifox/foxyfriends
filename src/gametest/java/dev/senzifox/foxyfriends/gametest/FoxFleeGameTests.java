@@ -1,6 +1,7 @@
 package dev.senzifox.foxyfriends.gametest;
 
 import com.mojang.authlib.GameProfile;
+import dev.senzifox.foxyfriends.gametest.mixin.MobAccessor;
 import dev.senzifox.foxyfriends.mode.FoxMode;
 import dev.senzifox.foxyfriends.mode.FoxModes;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
@@ -67,7 +68,7 @@ public class FoxFleeGameTests {
 	private static AtomicBoolean watchFleeing(GameTestHelper helper, Fox fox) {
 		AtomicBoolean fled = new AtomicBoolean();
 		helper.onEachTick(() -> {
-			if (fox.getGoalSelector().getAvailableGoals().stream().anyMatch(goal -> goal.isRunning() && goal.getGoal() instanceof AvoidEntityGoal)) {
+			if (((MobAccessor) fox).foxyfriends$goalSelector().getAvailableGoals().stream().anyMatch(goal -> goal.isRunning() && goal.getGoal() instanceof AvoidEntityGoal)) {
 				fled.set(true);
 			}
 		});

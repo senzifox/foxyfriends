@@ -7,6 +7,11 @@ import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.Comparator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+//? if >=26.2 {
+import net.minecraft.client.gui.Hud;
+//?} else {
+/*import net.minecraft.client.gui.Gui;
+*///?}
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -31,14 +36,19 @@ public final class FoxHealthDisplay {
 			return;
 		}
 
-		if (otherMessageShown((HudAccessor) minecraft.gui.hud)) {
+		//? if >=26.2 {
+		Hud hud = minecraft.gui.hud;
+		//?} else {
+		/*Gui hud = minecraft.gui;
+		*///?}
+		if (otherMessageShown((HudAccessor) hud)) {
 			return;
 		}
 
 		Fox fox = foxToShow(minecraft, player);
 		if (fox != null) {
 			lastHealthLine = healthLine(fox);
-			minecraft.gui.hud.setOverlayMessage(lastHealthLine, false);
+			hud.setOverlayMessage(lastHealthLine, false);
 		}
 	}
 

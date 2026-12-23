@@ -24,6 +24,9 @@
 			"dev.senzifox.foxyfriends.gametest.FoxWoundedGameTests"
 		]
 	},
+	"mixins": [
+		"foxyfriends-gametest.mixins.json"
+	],
 	"depends": {
 		"foxyfriends": "*"
 	}

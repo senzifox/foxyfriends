@@ -23,6 +23,7 @@ stonecutter {
 		match("26.4", "fabric")
 		match("26.3", "fabric")
 		match("26.2", "fabric")
+		match("26.1.2", "fabric")
 		vcsVersion = "26.3-fabric"
 	}
 }

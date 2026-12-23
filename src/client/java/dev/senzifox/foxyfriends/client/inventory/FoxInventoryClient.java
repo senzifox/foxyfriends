@@ -39,8 +39,13 @@ public final class FoxInventoryClient {
 		LocalPlayer player = minecraft.player;
 		if (player == null
 			|| player.isSpectator()
+			//? if >=26.2 {
 			|| minecraft.gui.screen() != null
 			|| minecraft.gui.overlay() != null
+			//?} else {
+			/*|| minecraft.screen != null
+			|| minecraft.getOverlay() != null
+			*///?}
 			|| minecraft.gameMode == null
 			|| minecraft.gameMode.isServerControlledInventory()) {
 			return null;

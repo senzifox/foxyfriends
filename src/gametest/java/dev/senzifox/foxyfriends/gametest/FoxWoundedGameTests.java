@@ -84,7 +84,7 @@ public class FoxWoundedGameTests {
 
 	@GameTest
 	public void goldenAppleRevivesWoundedFox(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
 		hitHard(helper, fox);
 
@@ -99,7 +99,7 @@ public class FoxWoundedGameTests {
 
 	@GameTest
 	public void healingFoodDoesNotReviveWoundedFox(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
 		hitHard(helper, fox);
 

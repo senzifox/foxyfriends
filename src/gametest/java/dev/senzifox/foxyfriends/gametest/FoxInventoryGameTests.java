@@ -101,7 +101,7 @@ public class FoxInventoryGameTests {
 
 	@GameTest
 	public void ownerShearsSaddlebagsWithItems(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
 		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 		storageSlot(owner, fox, 0).setByPlayer(new ItemStack(Items.EMERALD, 3));
@@ -115,11 +115,11 @@ public class FoxInventoryGameTests {
 
 	@GameTest
 	public void strangerCannotShearSaddlebags(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
 		use(fox, owner, FoxSaddlebags.FOX_SADDLEBAGS.get());
 
-		use(fox, helper.makeMockServerPlayer(GameType.SURVIVAL), Items.SHEARS);
+		use(fox, MockServerPlayers.create(helper, GameType.SURVIVAL), Items.SHEARS);
 
 		helper.assertTrue(hasSaddlebags(fox), "fox should keep its saddlebags");
 		helper.succeed();

@@ -62,11 +62,11 @@ public class FoxArmorGameTests {
 
 	@GameTest
 	public void strangerCannotShearArmorOff(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTame(helper, owner);
 		use(fox, owner, FoxArmor.GOLDEN_FOX_ARMOR.get());
 
-		use(fox, helper.makeMockServerPlayer(GameType.SURVIVAL), Items.SHEARS);
+		use(fox, MockServerPlayers.create(helper, GameType.SURVIVAL), Items.SHEARS);
 
 		helper.assertTrue(fox.getBodyArmorItem().is(FoxArmor.GOLDEN_FOX_ARMOR.get()), "fox should keep golden armor");
 		helper.succeed();
@@ -74,7 +74,7 @@ public class FoxArmorGameTests {
 
 	@GameTest
 	public void ownerShearsArmorOff(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTame(helper, owner);
 		use(fox, owner, FoxArmor.GOLDEN_FOX_ARMOR.get());
 
@@ -142,7 +142,7 @@ public class FoxArmorGameTests {
 
 	@GameTest
 	public void ownerExperienceMendsFoxArmor(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTame(helper, owner);
 		ItemStack armor = wearDamagedMendingArmor(helper, fox);
 
@@ -154,10 +154,10 @@ public class FoxArmorGameTests {
 
 	@GameTest
 	public void strangerExperienceDoesNotMendFoxArmor(GameTestHelper helper) {
-		Fox fox = spawnTame(helper, helper.makeMockServerPlayer(GameType.SURVIVAL));
+		Fox fox = spawnTame(helper, MockServerPlayers.create(helper, GameType.SURVIVAL));
 		ItemStack armor = wearDamagedMendingArmor(helper, fox);
 
-		touchExperienceOrb(helper, helper.makeMockServerPlayer(GameType.SURVIVAL), fox);
+		touchExperienceOrb(helper, MockServerPlayers.create(helper, GameType.SURVIVAL), fox);
 
 		helper.assertValueEqual(armor.getDamageValue(), DAMAGE, "fox armor damage");
 		helper.succeed();

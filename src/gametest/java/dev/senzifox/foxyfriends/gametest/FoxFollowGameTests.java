@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.chicken.Chicken;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 public class FoxFollowGameTests {
 	private static final BlockPos FOX_POS = new BlockPos(1, 0, 1);
@@ -34,7 +35,7 @@ public class FoxFollowGameTests {
 	}
 
 	private static Fox spawnHunter(GameTestHelper helper, FoxMode mode) {
-		Fox fox = helper.spawn(EntityTypes.FOX, FOX_POS, EntitySpawnReason.SPAWN_ITEM_USE);
+		Fox fox = helper.spawn(EntityTypes.FOX, Vec3.atBottomCenterOf(FOX_POS), EntitySpawnReason.SPAWN_ITEM_USE);
 		fox.setAge(0);
 		FoxOwnership.tame(fox, helper.makeMockPlayer(GameType.SURVIVAL));
 		FoxModes.setMode(fox, mode);

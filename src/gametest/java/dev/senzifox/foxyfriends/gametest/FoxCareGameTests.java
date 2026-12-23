@@ -25,7 +25,7 @@ public class FoxCareGameTests {
 
 	@GameTest
 	public void hurtFoxHealsOnBerriesInsteadOfBreeding(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
 		fox.setHealth(fox.getMaxHealth() - MISSING_HEALTH);
 		float before = fox.getHealth();
@@ -40,7 +40,7 @@ public class FoxCareGameTests {
 
 	@GameTest
 	public void healthyFoxBreedsOnBerries(GameTestHelper helper) {
-		Player owner = helper.makeMockServerPlayer(GameType.SURVIVAL);
+		Player owner = MockServerPlayers.create(helper, GameType.SURVIVAL);
 		Fox fox = spawnTamed(helper, owner);
 
 		feed(fox, owner, Items.SWEET_BERRIES);

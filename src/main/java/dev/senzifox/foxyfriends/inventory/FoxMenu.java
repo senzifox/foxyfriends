@@ -6,6 +6,9 @@ import dev.senzifox.foxyfriends.armor.FoxArmor;
 import dev.senzifox.foxyfriends.mouth.FoxMouth;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import java.util.List;
+//? if >=26.4 {
+/*import net.minecraft.network.chat.Component;
+*///?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -14,9 +17,10 @@ import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ArmorSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 public class FoxMenu extends AbstractContainerMenu {
 	public static final int STORAGE_LEFT = 79;
@@ -157,31 +161,64 @@ public class FoxMenu extends AbstractContainerMenu {
 		}
 	}
 
-	private static final class AdultEquipmentSlot extends ArmorSlot {
+	private static final class AdultEquipmentSlot extends Slot {
 		private final Fox fox;
 		private final Player player;
+		private final EquipmentSlot equipmentSlot;
+		private final Identifier emptyIcon;
 
-		private AdultEquipmentSlot(Fox fox, Player player, EquipmentSlot slot, int x, int y, Identifier icon) {
-			super(fox.createEquipmentSlotContainer(slot), fox, slot, 0, x, y, icon);
+		private AdultEquipmentSlot(Fox fox, Player player, EquipmentSlot equipmentSlot, int x, int y, Identifier emptyIcon) {
+			//? if >=26.4 {
+			/*super(fox.createEquipmentSlotContainer(equipmentSlot), 0, x, y, Slot.Section.EQUIPMENT);
+			*///?} else {
+			super(fox.createEquipmentSlotContainer(equipmentSlot), 0, x, y);
+			//?}
 			this.fox = fox;
 			this.player = player;
+			this.equipmentSlot = equipmentSlot;
+			this.emptyIcon = emptyIcon;
 		}
 
 		@Override
 		public void setByPlayer(ItemStack stack, ItemStack previous) {
+			fox.onEquipItem(equipmentSlot, previous, stack);
 			super.setByPlayer(stack, previous);
 			equipmentChanged(player, getItem());
 		}
 
 		@Override
+		public int getMaxStackSize() {
+			return 1;
+		}
+
+		@Override
 		public boolean mayPlace(ItemStack stack) {
-			return !fox.isBaby() && super.mayPlace(stack);
+			return !fox.isBaby() && fox.isEquippableInSlot(stack, equipmentSlot);
+		}
+
+		@Override
+		public boolean mayPickup(Player taker) {
+			ItemStack equipped = getItem();
+			boolean isBound = !equipped.isEmpty() && !taker.isCreative() && EnchantmentHelper.has(equipped, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
+			return !isBound && super.mayPickup(taker);
 		}
 
 		@Override
 		public boolean isActive() {
 			return !fox.isBaby();
 		}
+
+		@Override
+		public Identifier getNoItemIcon() {
+			return emptyIcon;
+		}
+
+		//? if >=26.4 {
+		/*@Override
+		public Component getNarrationName() {
+			return Component.translatable("narration.slot.name." + equipmentSlot.getName());
+		}
+		*///?}
 	}
 
 	private static final class StorageSlot extends Slot {
