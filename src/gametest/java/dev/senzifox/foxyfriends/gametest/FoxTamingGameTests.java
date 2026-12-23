@@ -1,8 +1,11 @@
 package dev.senzifox.foxyfriends.gametest;
 
+import dev.senzifox.foxyfriends.FoxyFriends;
 import dev.senzifox.foxyfriends.mixin.FoxAccessor;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +47,19 @@ public class FoxTamingGameTests {
 
 		helper.assertTrue(FoxOwnership.isOwnedBy(fox, owner), "fox should keep its first owner");
 		helper.assertValueEqual(food.getCount(), 1, "food count");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void tamingAdvancementCountsOnlyFoxes(GameTestHelper helper) {
+		ServerPlayer player = (ServerPlayer) MockServerPlayers.create(helper, GameType.SURVIVAL);
+		AdvancementHolder advancement = helper.getLevel().getServer().getAdvancements().get(FoxyFriends.id("husbandry/tame_fox"));
+
+		CriteriaTriggers.TAME_ANIMAL.trigger(player, helper.spawn(EntityTypes.WOLF, FOX_POS));
+		helper.assertFalse(player.getAdvancements().getOrStartProgress(advancement).isDone(), "tamed wolf should not count as a fox");
+
+		CriteriaTriggers.TAME_ANIMAL.trigger(player, helper.spawn(EntityTypes.FOX, FOX_POS));
+		helper.assertTrue(player.getAdvancements().getOrStartProgress(advancement).isDone(), "tamed fox should count");
 		helper.succeed();
 	}
 

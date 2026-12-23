@@ -72,9 +72,34 @@ tasks {
 		exclude("META-INF/neoforge.mods.toml")
 
 		val usesListedAdvancementConditions = sc.current.parsed < "26.3"
+		val usesNamedPredicateFields = sc.current.parsed < "26.2"
 		inputs.property("usesListedAdvancementConditions", usesListedAdvancementConditions)
+		inputs.property("usesNamedPredicateFields", usesNamedPredicateFields)
 		doLast {
 			if (!usesListedAdvancementConditions) return@doLast
+
+			fun namedPredicateFields(predicate: Map<*, *>): Map<String, Any?> = predicate.entries.associate { (key, value) ->
+				val field = key.toString().removePrefix("minecraft:")
+				when {
+					field == "entity_type" -> "type" to value
+					field == "looking_at" -> field to namedPredicateFields(value as Map<*, *>)
+					field.startsWith("type_specific/") -> "type_specific" to
+						mapOf("type" to "minecraft:${field.removePrefix("type_specific/")}") + namedPredicateFields(value as Map<*, *>)
+					else -> field to value
+				}
+			}
+
+			fun listedCondition(condition: Map<*, *>): List<Map<String, Any?>> {
+				val fields = condition.entries.associate { (key, value) ->
+					when {
+						key == "type" -> "condition" to value
+						key == "predicate" && usesNamedPredicateFields -> "predicate" to namedPredicateFields(value as Map<*, *>)
+						else -> key.toString() to value
+					}
+				}
+				return listOf(fields)
+			}
+
 			destinationDir.walk()
 				.filter { it.isFile && it.extension == "json" && "/advancement/" in it.invariantSeparatorsPath }
 				.forEach { file ->
@@ -90,7 +115,7 @@ tasks {
 						}
 						conditions.replaceAll { _, condition ->
 							if (condition is Map<*, *> && condition["type"] is String) {
-								listOf(mapOf("condition" to condition["type"]) + condition.filterKeys { it != "type" })
+								listedCondition(condition)
 							} else {
 								condition
 							}
