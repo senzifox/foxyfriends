@@ -1,0 +1,114 @@
+name: publish
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: release tag, like v0.6.0
+        type: string
+        required: true
+      minecraft:
+        description: minecraft version from the jar name, or all
+        type: string
+        default: all
+        required: true
+      platform:
+        description: where to publish
+        type: choice
+        options: [all, modrinth, curseforge]
+        default: all
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GH_REPO: ${{ github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      jars: ${{ steps.select.outputs.jars }}
+      platforms: ${{ steps.select.outputs.platforms }}
+      version: ${{ steps.select.outputs.version }}
+    steps:
+      - name: select jars and platforms
+        id: select
+        env:
+          MINECRAFT: ${{ inputs.minecraft || 'all' }}
+          PLATFORM: ${{ inputs.platform || 'all' }}
+        run: |
+          jars=$(gh release view "$TAG" --json assets | jq -c --arg minecraft "$MINECRAFT" --arg version "${TAG#v}" '
+            [.assets[].name
+            | select(endswith("-\($version).jar") and startswith("foxyfriends-fabric-"))
+            | {file: ., minecraft: (ltrimstr("foxyfriends-fabric-") | rtrimstr("-\($version).jar"))}
+            | select($minecraft == "all" or .minecraft == $minecraft)]')
+          if [ "$jars" = "[]" ]; then
+            echo "::error::release $TAG has no jar for minecraft $MINECRAFT"
+            exit 1
+          fi
+          platforms=$(jq -nc --arg platform "$PLATFORM" 'if $platform == "all" then ["modrinth", "curseforge"] else [$platform] end')
+          echo "jars=$jars" >> "$GITHUB_OUTPUT"
+          echo "platforms=$platforms" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: select
+    name: ${{ matrix.jar.minecraft }} to ${{ matrix.platform }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        jar: ${{ fromJSON(needs.select.outputs.jars) }}
+        platform: ${{ fromJSON(needs.select.outputs.platforms) }}
+    steps:
+      - name: check platform token
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          token_name="${PLATFORM^^}_TOKEN"
+          if [ -z "${!token_name}" ]; then
+            echo "::error::secret $token_name is not set"
+            exit 1
+          fi
+      - name: download jar
+        env:
+          FILE: ${{ matrix.jar.file }}
+        run: gh release download "$TAG" --pattern "$FILE" --dir jars
+      - name: write changelog
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          gh release view "$TAG" --json body --jq .body | tr -d '\r' > changelog.md
+          if [ "$PLATFORM" = curseforge ]; then
+            sed -i -e 's|^<details>$|---|' -e '/^<summary>.*<\/summary>$/d' -e '/^<\/details>$/d' changelog.md
+          fi
+      - name: publish jar
+        uses: Kira-NT/mc-publish@v3.3.2
+        with:
+          modrinth-id: JPRG3FlO
+          modrinth-token: ${{ matrix.platform == 'modrinth' && secrets.MODRINTH_TOKEN || '' }}
+          modrinth-featured: false
+          curseforge-id: 1775645
+          curseforge-token: ${{ matrix.platform == 'curseforge' && secrets.CURSEFORGE_TOKEN || '' }}
+          files: jars/*.jar
+          name: FoxyFriends Fabric ${{ matrix.jar.minecraft }} ${{ needs.select.outputs.version }}
+          version-type: beta
+          changelog-file: changelog.md
+          loaders: fabric
+          environment: client | server
+          java: 25
+          dependencies: |
+            fabric-api(required){modrinth:P7dR8mSH}{curseforge:306612}
+            modmenu(optional){modrinth:mOgUt4GM}{curseforge:308702}
+            yacl(optional){modrinth:1eAoo2KR}{curseforge:667299}
