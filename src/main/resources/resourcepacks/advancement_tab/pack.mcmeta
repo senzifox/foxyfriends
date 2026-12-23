@@ -4,7 +4,7 @@
       "translate": "pack.foxyfriends.advancement_tab.description",
       "fallback": "FoxyFriends advancements in their own tab"
     },
-    "min_format": 121,
-    "max_format": 121
+    "min_format": 101,
+    "max_format": 129
   }
 }
