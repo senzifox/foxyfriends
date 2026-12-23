@@ -20,7 +20,7 @@ stonecutter {
 			for (loader in loaders) version("$minecraft-$loader", minecraft).buildscript("build.$loader.gradle.kts")
 		}
 
-		match("26.4", "fabric")
+		match("26.4.1", "fabric")
 		match("26.3", "fabric")
 		match("26.2", "fabric")
 		match("26.1.2", "fabric")
