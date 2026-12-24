@@ -1,5 +1,6 @@
 package dev.senzifox.foxyfriends.mixin;
 
+import dev.senzifox.foxyfriends.defense.FoxPounce;
 import dev.senzifox.foxyfriends.mode.FoxMode;
 import dev.senzifox.foxyfriends.mode.FoxModes;
 import dev.senzifox.foxyfriends.taming.FoxOwnership;
@@ -18,6 +19,13 @@ public abstract class MobMixin {
 	private void foxyfriends$shearOnlyOwnFox(Player player, CallbackInfoReturnable<Boolean> cir) {
 		if ((Object) this instanceof Fox fox && !FoxOwnership.isOwnedBy(fox, player)) {
 			cir.setReturnValue(false);
+		}
+	}
+
+	@Inject(method = "doHurtTarget", at = @At("RETURN"))
+	private void foxyfriends$smashOncePerPounce(CallbackInfoReturnable<Boolean> cir) {
+		if (cir.getReturnValueZ() && (Object) this instanceof Fox fox) {
+			FoxPounce.finishSmash(fox);
 		}
 	}
 

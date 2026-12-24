@@ -63,10 +63,10 @@ public final class FoxTargets {
 	}
 
 	public static boolean isProtected(LivingEntity target) {
-		if (target.is(WONT_ATTACK)) {
-			return true;
-		}
+		return target.is(WONT_ATTACK) || isPet(target);
+	}
 
+	public static boolean isPet(LivingEntity target) {
 		if (target instanceof Fox fox && FoxOwnership.isTame(fox)) {
 			return true;
 		}

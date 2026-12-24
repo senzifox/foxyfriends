@@ -93,6 +93,7 @@ In *Follow* and *Wander*:
 - attacks whoever hurt the owner
 - attacks the owner's target
 - chases a target up to 16 blocks
+- with a mace in its mouth pounces on an enemy more than 6 blocks away and hits once while falling, then bites as usual. Damage, knockback and enchantments work like the mace's, but the owner, tamed foxes, tamed animals and tamed horses aren't knocked back
 
 Always strikes back at whoever hurt it
 

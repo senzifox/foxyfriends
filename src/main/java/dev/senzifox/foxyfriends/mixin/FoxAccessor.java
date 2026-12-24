@@ -19,6 +19,9 @@ public interface FoxAccessor {
 	@Invoker("setSleeping")
 	void foxyfriends$setSleeping(boolean sleeping);
 
+	@Invoker("isDefending")
+	boolean foxyfriends$isDefending();
+
 	@Invoker("setDefending")
 	void foxyfriends$setDefending(boolean defending);
 

@@ -79,6 +79,7 @@ public final class FoxWounds {
 		FoxModes.stopMoving(fox);
 		FoxAccessor states = (FoxAccessor) fox;
 		states.foxyfriends$clearStates();
+		fox.setIsPouncing(false);
 		states.foxyfriends$setSleeping(true);
 		if (fox.level() instanceof ServerLevel level) {
 			announceWound(fox, level);
